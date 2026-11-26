@@ -1,0 +1,401 @@
+2026-11-15T01:27:01Z INFO    [runner] run_session_start status=start | session start
+2026-11-15T01:27:01Z INFO    [intake_and_validate] node_start status=started
+2026-11-15T01:27:01Z INFO    [intake_and_validate] node_end status=ok ms=207
+2026-11-15T01:27:01Z INFO    [scope_topic] node_start status=started
+2026-11-15T01:27:01Z INFO    [scope_topic] llm_call status=success ms=0
+2026-11-15T01:27:01Z INFO    [scope_topic] node_end status=ok ms=5
+2026-11-15T01:27:01Z INFO    [build_research_plan] node_start status=started
+2026-11-15T01:27:01Z INFO    [build_research_plan] llm_call status=success ms=0
+2026-11-15T01:27:01Z INFO    [build_research_plan] node_end status=ok ms=4
+2026-11-15T01:27:01Z INFO    [generate_search_queries] node_start status=started
+2026-11-15T01:27:01Z INFO    [generate_search_queries] llm_call status=success ms=1
+2026-11-15T01:27:01Z INFO    [generate_search_queries] node_end status=ok ms=7 | added=30, total=30
+2026-11-15T01:27:01Z INFO    [search_provider_batches] node_start batch=b1 status=started
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=3
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=2
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=2
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=2
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=3
+2026-11-15T01:27:01Z INFO    [search_provider_batches] node_end batch=b1 items=5 status=more ms=24 | done=5, total=30, failed=0, items=5, results=40
+2026-11-15T01:27:01Z INFO    [search_provider_batches] node_start batch=b2 status=started
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=2
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=2
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=3
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=2
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=2
+2026-11-15T01:27:01Z INFO    [search_provider_batches] node_end batch=b2 items=5 status=more ms=22 | done=10, total=30, failed=0, items=5, results=40
+2026-11-15T01:27:01Z INFO    [search_provider_batches] node_start batch=b3 status=started
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=3
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=4
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=4
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=4
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=4
+2026-11-15T01:27:01Z INFO    [search_provider_batches] node_end batch=b3 items=5 status=more ms=34 | done=15, total=30, failed=0, items=5, results=40
+2026-11-15T01:27:01Z INFO    [search_provider_batches] node_start batch=b4 status=started
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=3
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=2
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=2
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=2
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=2
+2026-11-15T01:27:01Z INFO    [search_provider_batches] node_end batch=b4 items=5 status=more ms=21 | done=20, total=30, failed=0, items=5, results=40
+2026-11-15T01:27:01Z INFO    [search_provider_batches] node_start batch=b5 status=started
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=2
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=4
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=5
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=4
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=4
+2026-11-15T01:27:01Z INFO    [search_provider_batches] node_end batch=b5 items=5 status=more ms=34 | done=25, total=30, failed=0, items=5, results=40
+2026-11-15T01:27:01Z INFO    [search_provider_batches] node_start batch=b6 status=started
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=5
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=4
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=4
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=4
+2026-11-15T01:27:01Z INFO    [search_provider_batches] search_request items=8 status=success ms=5
+2026-11-15T01:27:01Z INFO    [search_provider_batches] node_end batch=b6 items=5 status=ok ms=36 | done=30, total=30, failed=0, items=5, results=40
+2026-11-15T01:27:01Z INFO    [normalize_deduplicate_results] node_start batch=b1 status=started
+2026-11-15T01:27:01Z INFO    [normalize_deduplicate_results] node_end batch=b1 items=200 status=more ms=43 | items=200, new=170, merged=30, skipped=0, selected=0, total=170
+2026-11-15T01:27:01Z INFO    [normalize_deduplicate_results] node_start batch=b2 status=started
+2026-11-15T01:27:01Z INFO    [normalize_deduplicate_results] node_end batch=b2 items=40 status=ok ms=16 | items=40, new=35, merged=5, skipped=0, selected=80, total=205
+2026-11-15T01:27:01Z INFO    [extract_source_batches] node_start batch=b1 status=started
+2026-11-15T01:27:01Z INFO    [extract_source_batches] node_end batch=b1 items=4 status=more ms=143 | items=4, done=4, total=80, max_queue=2, extracted=3, duplicate=1, snippet_only=0
+2026-11-15T01:27:01Z INFO    [extract_source_batches] node_start batch=b2 status=started
+2026-11-15T01:27:01Z INFO    [extract_source_batches] node_end batch=b2 items=4 status=more ms=52 | items=4, done=8, total=80, max_queue=2, extracted=3, duplicate=1, snippet_only=0
+2026-11-15T01:27:01Z INFO    [extract_source_batches] node_start batch=b3 status=started
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_end batch=b3 items=4 status=more ms=49 | items=4, done=12, total=80, max_queue=1, extracted=2, duplicate=2, snippet_only=0
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_start batch=b4 status=started
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_end batch=b4 items=4 status=more ms=54 | items=4, done=16, total=80, max_queue=2, extracted=3, duplicate=1, snippet_only=0
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_start batch=b5 status=started
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_end batch=b5 items=4 status=more ms=30 | items=4, done=20, total=80, max_queue=2, extracted=3, duplicate=1, snippet_only=0
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_start batch=b6 status=started
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_end batch=b6 items=4 status=more ms=24 | items=4, done=24, total=80, max_queue=2, extracted=2, duplicate=2, snippet_only=0
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_start batch=b7 status=started
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_end batch=b7 items=4 status=more ms=37 | items=4, done=28, total=80, max_queue=1, extracted=3, duplicate=1, snippet_only=0
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_start batch=b8 status=started
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_end batch=b8 items=4 status=more ms=45 | items=4, done=32, total=80, max_queue=2, extracted=3, duplicate=1, snippet_only=0
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_start batch=b9 status=started
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_end batch=b9 items=4 status=more ms=39 | items=4, done=36, total=80, max_queue=1, extracted=3, duplicate=1, snippet_only=0
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_start batch=b10 status=started
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_end batch=b10 items=4 status=more ms=49 | items=4, done=40, total=80, max_queue=1, extracted=3, duplicate=1, snippet_only=0
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_start batch=b11 status=started
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_end batch=b11 items=4 status=more ms=38 | items=4, done=44, total=80, max_queue=2, extracted=3, duplicate=1, snippet_only=0
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_start batch=b12 status=started
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_end batch=b12 items=4 status=more ms=50 | items=4, done=48, total=80, max_queue=2, extracted=3, duplicate=1, snippet_only=0
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_start batch=b13 status=started
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_end batch=b13 items=4 status=more ms=48 | items=4, done=52, total=80, max_queue=2, extracted=2, duplicate=2, snippet_only=0
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_start batch=b14 status=started
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_end batch=b14 items=4 status=more ms=48 | items=4, done=56, total=80, max_queue=2, extracted=3, duplicate=1, snippet_only=0
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_start batch=b15 status=started
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_end batch=b15 items=4 status=more ms=57 | items=4, done=60, total=80, max_queue=1, extracted=3, duplicate=1, snippet_only=0
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_start batch=b16 status=started
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_end batch=b16 items=4 status=more ms=46 | items=4, done=64, total=80, max_queue=1, extracted=2, duplicate=2, snippet_only=0
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_start batch=b17 status=started
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_end batch=b17 items=4 status=more ms=60 | items=4, done=68, total=80, max_queue=2, extracted=3, duplicate=1, snippet_only=0
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_start batch=b18 status=started
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_end batch=b18 items=4 status=more ms=73 | items=4, done=72, total=80, max_queue=2, extracted=4, duplicate=0, snippet_only=0
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_start batch=b19 status=started
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_end batch=b19 items=4 status=more ms=70 | items=4, done=76, total=80, max_queue=2, extracted=4, duplicate=0, snippet_only=0
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_start batch=b20 status=started
+2026-11-15T01:27:02Z INFO    [extract_source_batches] node_end batch=b20 items=4 status=ok ms=92 | items=4, done=80, total=80, max_queue=2, extracted=3, duplicate=1, snippet_only=0
+2026-11-15T01:27:02Z INFO    [evaluate_source_quality] node_start batch=b1 status=started
+2026-11-15T01:27:02Z WARNING [evaluate_source_quality] llm_call batch=b1 status=failed ms=0
+2026-11-15T01:27:02Z WARNING [evaluate_source_quality] llm_retry batch=b1
+2026-11-15T01:27:02Z WARNING [evaluate_source_quality] llm_call batch=b1 status=failed ms=0
+2026-11-15T01:27:02Z WARNING [evaluate_source_quality] llm_retry batch=b1
+2026-11-15T01:27:02Z INFO    [evaluate_source_quality] llm_call batch=b1 status=success ms=2
+2026-11-15T01:27:02Z INFO    [evaluate_source_quality] node_end batch=b1 items=5 status=more ms=32 | items=5, done=5, total=58, failed=0
+2026-11-15T01:27:02Z INFO    [evaluate_source_quality] node_start batch=b2 status=started
+2026-11-15T01:27:02Z INFO    [evaluate_source_quality] llm_call batch=b2 status=success ms=2
+2026-11-15T01:27:02Z INFO    [evaluate_source_quality] node_end batch=b2 items=5 status=more ms=16 | items=5, done=10, total=58, failed=0
+2026-11-15T01:27:02Z INFO    [evaluate_source_quality] node_start batch=b3 status=started
+2026-11-15T01:27:02Z INFO    [evaluate_source_quality] llm_call batch=b3 status=success ms=2
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_end batch=b3 items=5 status=more ms=14 | items=5, done=15, total=58, failed=0
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_start batch=b4 status=started
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] llm_call batch=b4 status=success ms=1
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_end batch=b4 items=5 status=more ms=15 | items=5, done=20, total=58, failed=0
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_start batch=b5 status=started
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] llm_call batch=b5 status=success ms=1
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_end batch=b5 items=5 status=more ms=10 | items=5, done=25, total=58, failed=0
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_start batch=b6 status=started
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] llm_call batch=b6 status=success ms=1
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_end batch=b6 items=5 status=more ms=10 | items=5, done=30, total=58, failed=0
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_start batch=b7 status=started
+2026-11-15T01:27:03Z WARNING [evaluate_source_quality] llm_call batch=b7 status=failed ms=0
+2026-11-15T01:27:03Z WARNING [evaluate_source_quality] llm_retry batch=b7
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] llm_call batch=b7 status=success ms=1
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_end batch=b7 items=5 status=more ms=10 | items=5, done=35, total=58, failed=0
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_start batch=b8 status=started
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] llm_call batch=b8 status=success ms=1
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_end batch=b8 items=5 status=more ms=9 | items=5, done=40, total=58, failed=0
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_start batch=b9 status=started
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] llm_call batch=b9 status=success ms=2
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_end batch=b9 items=5 status=more ms=16 | items=5, done=45, total=58, failed=0
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_start batch=b10 status=started
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] llm_call batch=b10 status=success ms=2
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_end batch=b10 items=5 status=more ms=15 | items=5, done=50, total=58, failed=0
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_start batch=b11 status=started
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] llm_call batch=b11 status=success ms=1
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_end batch=b11 items=5 status=more ms=15 | items=5, done=55, total=58, failed=0
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_start batch=b12 status=started
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] llm_call batch=b12 status=success ms=1
+2026-11-15T01:27:03Z INFO    [evaluate_source_quality] node_end batch=b12 items=3 status=ok ms=11 | items=3, done=58, total=58, failed=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b1 status=started
+2026-11-15T01:27:03Z WARNING [build_evidence_and_claim_ledger] llm_call batch=b1 status=invalid_output ms=3
+2026-11-15T01:27:03Z WARNING [build_evidence_and_claim_ledger] llm_retry batch=b1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b1 status=success ms=2
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b1 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b1 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b1 items=3 status=more ms=43 | items=3, done=3, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b2 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b2 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b2 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b2 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b2 items=3 status=more ms=37 | items=3, done=6, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b3 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b3 status=success ms=2
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b3 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b3 status=success ms=3
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b3 items=3 status=more ms=38 | items=3, done=9, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b4 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b4 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b4 status=success ms=2
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b4 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b4 items=3 status=more ms=37 | items=3, done=12, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b5 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b5 status=success ms=2
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b5 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b5 status=success ms=2
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b5 items=3 status=more ms=38 | items=3, done=15, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b6 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b6 status=success ms=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b6 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b6 status=success ms=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b6 items=3 status=more ms=21 | items=3, done=18, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b7 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b7 status=success ms=2
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b7 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b7 status=success ms=2
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b7 items=3 status=more ms=34 | items=3, done=21, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b8 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b8 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b8 status=success ms=3
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b8 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b8 items=3 status=more ms=34 | items=3, done=24, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b9 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b9 status=success ms=2
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b9 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b9 status=success ms=2
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b9 items=3 status=more ms=37 | items=3, done=27, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b10 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b10 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b10 status=success ms=2
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b10 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b10 items=3 status=more ms=41 | items=3, done=30, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b11 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b11 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b11 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b11 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b11 items=3 status=more ms=30 | items=3, done=33, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b12 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b12 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b12 status=success ms=2
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b12 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b12 items=3 status=more ms=35 | items=3, done=36, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b13 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b13 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b13 status=success ms=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b13 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b13 items=3 status=more ms=22 | items=3, done=39, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b14 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b14 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b14 status=success ms=2
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b14 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b14 items=3 status=more ms=38 | items=3, done=42, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b15 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b15 status=success ms=2
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b15 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b15 status=success ms=2
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b15 items=3 status=more ms=38 | items=3, done=45, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b16 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b16 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b16 status=success ms=2
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b16 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b16 items=3 status=more ms=35 | items=3, done=48, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b17 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b17 status=success ms=2
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b17 status=success ms=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b17 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b17 items=3 status=more ms=30 | items=3, done=51, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b18 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b18 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b18 status=success ms=2
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b18 status=success ms=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b18 items=3 status=more ms=28 | items=3, done=54, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b19 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b19 status=success ms=2
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b19 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b19 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b19 items=3 status=more ms=29 | items=3, done=57, total=58, failed=0, consolidated=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b20 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b20 status=success ms=1
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b20 status=success ms=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b20 status=success ms=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b20 status=success ms=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b20 items=4 status=more ms=25 | items=4, done=58, total=58, failed=0, consolidated=3
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b21 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b21 status=success ms=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b21 status=success ms=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b21 status=success ms=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b21 items=3 status=more ms=17 | items=3, done=58, total=58, failed=0, consolidated=3
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b22 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b22 status=success ms=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b22 status=success ms=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b22 status=success ms=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b22 items=3 status=more ms=19 | items=3, done=58, total=58, failed=0, consolidated=3
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_start batch=b23 status=started
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b23 status=success ms=0
+2026-11-15T01:27:03Z INFO    [build_evidence_and_claim_ledger] node_end batch=b23 items=1 status=ok ms=14 | items=1, done=58, total=58, failed=0, consolidated=1
+2026-11-15T01:27:03Z INFO    [research_gap_check] node_start status=started
+2026-11-15T01:27:03Z INFO    [research_gap_check] llm_call status=success ms=1
+2026-11-15T01:27:03Z INFO    [research_gap_check] research_gap | ST10: Mock gap: few independent sources.
+2026-11-15T01:27:03Z INFO    [research_gap_check] node_end status=ok ms=14 | gaps=1, usable_sources=58, claims=174
+2026-11-15T01:27:03Z INFO    [generate_search_queries] node_start status=started
+2026-11-15T01:27:03Z INFO    [generate_search_queries] node_end status=ok ms=0 | added=2, total=32
+2026-11-15T01:27:03Z INFO    [search_provider_batches] node_start batch=b7 status=started
+2026-11-15T01:27:03Z INFO    [search_provider_batches] search_request items=8 status=success ms=5
+2026-11-15T01:27:03Z INFO    [search_provider_batches] search_request items=8 status=success ms=5
+2026-11-15T01:27:03Z INFO    [search_provider_batches] node_end batch=b7 items=2 status=ok ms=17 | done=32, total=32, failed=0, items=2, results=16
+2026-11-15T01:27:03Z INFO    [normalize_deduplicate_results] node_start batch=b3 status=started
+2026-11-15T01:27:03Z INFO    [normalize_deduplicate_results] node_end batch=b3 items=16 status=ok ms=17 | items=16, new=14, merged=2, skipped=0, selected=0, total=219
+2026-11-15T01:27:03Z INFO    [extract_source_batches] node_start batch=b21 status=started
+2026-11-15T01:27:04Z INFO    [extract_source_batches] node_end batch=b21 items=0 status=ok ms=11 | items=0, done=80, total=80, max_queue=0, extracted=0, duplicate=0, snippet_only=0
+2026-11-15T01:27:04Z INFO    [evaluate_source_quality] node_start batch=b13 status=started
+2026-11-15T01:27:04Z INFO    [evaluate_source_quality] node_end batch=b13 items=0 status=ok ms=0 | items=0, done=58, total=58, failed=0
+2026-11-15T01:27:04Z INFO    [build_evidence_and_claim_ledger] node_start batch=b24 status=started
+2026-11-15T01:27:04Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b24 status=success ms=0
+2026-11-15T01:27:04Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b24 status=success ms=0
+2026-11-15T01:27:04Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b24 status=success ms=0
+2026-11-15T01:27:04Z INFO    [build_evidence_and_claim_ledger] node_end batch=b24 items=3 status=more ms=18 | items=3, done=58, total=58, failed=0, consolidated=3
+2026-11-15T01:27:04Z INFO    [build_evidence_and_claim_ledger] node_start batch=b25 status=started
+2026-11-15T01:27:04Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b25 status=success ms=0
+2026-11-15T01:27:04Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b25 status=success ms=0
+2026-11-15T01:27:04Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b25 status=success ms=0
+2026-11-15T01:27:04Z INFO    [build_evidence_and_claim_ledger] node_end batch=b25 items=3 status=more ms=17 | items=3, done=58, total=58, failed=0, consolidated=3
+2026-11-15T01:27:04Z INFO    [build_evidence_and_claim_ledger] node_start batch=b26 status=started
+2026-11-15T01:27:04Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b26 status=success ms=0
+2026-11-15T01:27:04Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b26 status=success ms=0
+2026-11-15T01:27:04Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b26 status=success ms=0
+2026-11-15T01:27:04Z INFO    [build_evidence_and_claim_ledger] node_end batch=b26 items=3 status=more ms=18 | items=3, done=58, total=58, failed=0, consolidated=3
+2026-11-15T01:27:04Z INFO    [build_evidence_and_claim_ledger] node_start batch=b27 status=started
+2026-11-15T01:27:04Z INFO    [build_evidence_and_claim_ledger] llm_call batch=b27 status=success ms=0
+2026-11-15T01:27:04Z INFO    [build_evidence_and_claim_ledger] node_end batch=b27 items=1 status=ok ms=12 | items=1, done=58, total=58, failed=0, consolidated=1
+2026-11-15T01:27:04Z INFO    [research_gap_check] node_start status=started
+2026-11-15T01:27:04Z INFO    [research_gap_check] search_phase_stopped status=diminishing_returns | last iteration added only 0 new source(s)
+2026-11-15T01:27:04Z INFO    [research_gap_check] node_end status=ok ms=3 | usable_sources=58, claims=164
+2026-11-15T01:27:04Z INFO    [create_book_outline] node_start status=started
+2026-11-15T01:27:04Z INFO    [create_book_outline] llm_call status=success ms=2
+2026-11-15T01:27:04Z INFO    [create_book_outline] node_end status=ok ms=9
+2026-11-15T01:27:04Z INFO    [allocate_chapter_budgets] node_start status=started
+2026-11-15T01:27:04Z INFO    [allocate_chapter_budgets] node_end status=ok ms=1
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b1 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b1 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b1 items=1 status=more ms=33 | items=1, done=1, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b2 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b2 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b2 items=1 status=more ms=30 | items=1, done=2, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b3 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b3 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b3 items=1 status=more ms=33 | items=1, done=3, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b4 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b4 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b4 items=1 status=more ms=32 | items=1, done=4, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b5 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b5 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b5 items=1 status=more ms=27 | items=1, done=5, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b6 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b6 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b6 items=1 status=more ms=28 | items=1, done=6, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b7 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b7 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b7 items=1 status=more ms=30 | items=1, done=7, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b8 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b8 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b8 items=1 status=more ms=31 | items=1, done=8, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b9 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b9 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b9 items=1 status=more ms=30 | items=1, done=9, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b10 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b10 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b10 items=1 status=more ms=30 | items=1, done=10, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b11 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b11 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b11 items=1 status=more ms=28 | items=1, done=11, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b12 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b12 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b12 items=1 status=more ms=28 | items=1, done=12, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b13 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b13 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b13 items=1 status=more ms=27 | items=1, done=13, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b14 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b14 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b14 items=1 status=more ms=29 | items=1, done=14, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b15 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b15 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b15 items=1 status=more ms=30 | items=1, done=15, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b16 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b16 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b16 items=1 status=more ms=41 | items=1, done=16, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b17 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b17 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b17 items=1 status=more ms=28 | items=1, done=17, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b18 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b18 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b18 items=1 status=more ms=29 | items=1, done=18, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b19 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b19 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b19 items=1 status=more ms=28 | items=1, done=19, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_start batch=b20 status=started
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] llm_call batch=b20 status=success ms=3
+2026-11-15T01:27:04Z INFO    [write_chapter_batches] node_end batch=b20 items=1 status=ok ms=28 | items=1, done=20, total=20, failed=0
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_start batch=b1 status=started
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] llm_call batch=b1 status=success ms=1
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_end batch=b1 items=1 status=more ms=13 | items=1, done=1, total=10, flagged=1
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_start batch=b2 status=started
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] llm_call batch=b2 status=success ms=1
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_end batch=b2 items=1 status=more ms=11 | items=1, done=2, total=10, flagged=0
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_start batch=b3 status=started
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] llm_call batch=b3 status=success ms=1
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_end batch=b3 items=1 status=more ms=9 | items=1, done=3, total=10, flagged=0
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_start batch=b4 status=started
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] llm_call batch=b4 status=success ms=1
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_end batch=b4 items=1 status=more ms=13 | items=1, done=4, total=10, flagged=0
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_start batch=b5 status=started
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] llm_call batch=b5 status=success ms=1
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_end batch=b5 items=1 status=more ms=8 | items=1, done=5, total=10, flagged=0
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_start batch=b6 status=started
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] llm_call batch=b6 status=success ms=1
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_end batch=b6 items=1 status=more ms=8 | items=1, done=6, total=10, flagged=0
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_start batch=b7 status=started
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] llm_call batch=b7 status=success ms=1
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_end batch=b7 items=1 status=more ms=8 | items=1, done=7, total=10, flagged=0
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_start batch=b8 status=started
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] llm_call batch=b8 status=success ms=1
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_end batch=b8 items=1 status=more ms=7 | items=1, done=8, total=10, flagged=0
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_start batch=b9 status=started
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] llm_call batch=b9 status=success ms=1
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_end batch=b9 items=1 status=more ms=7 | items=1, done=9, total=10, flagged=0
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_start batch=b10 status=started
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] llm_call batch=b10 status=success ms=1
+2026-11-15T01:27:04Z INFO    [verify_chapters_and_citations] node_end batch=b10 items=1 status=ok ms=7 | items=1, done=10, total=10, flagged=0
+2026-11-15T01:27:04Z INFO    [resolve_revisions] node_start batch=b1 status=started
+2026-11-15T01:27:04Z INFO    [resolve_revisions] llm_call batch=b1 status=success ms=2
+2026-11-15T01:27:04Z INFO    [resolve_revisions] node_end batch=b1 items=1 status=ok ms=25 | items=1, failed=0, remaining=0
+2026-11-15T01:27:04Z INFO    [compile_book_and_references] node_start status=started
+2026-11-15T01:27:04Z INFO    [compile_book_and_references] llm_call status=success ms=0
+2026-11-15T01:27:04Z INFO    [compile_book_and_references] node_end status=ok ms=29
+2026-11-15T01:27:04Z INFO    [final_quality_audit] node_start status=started
+2026-11-15T01:27:04Z INFO    [final_quality_audit] llm_call status=success ms=0
+2026-11-15T01:27:06Z INFO    [final_quality_audit] pdf_exported items=61 status=ok | 61 pages (A5)
+2026-11-15T01:27:06Z INFO    [final_quality_audit] node_end status=ok ms=1402
+2026-11-15T01:27:06Z INFO    [generate_metrics_and_run_summary] node_start status=started
+2026-11-15T01:27:06Z INFO    [generate_metrics_and_run_summary] node_end status=ok ms=14
+2026-11-15T01:27:06Z INFO    [runner] run_session_end status=completed ms=5133

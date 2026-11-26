@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deep-research-agent"
+version = "1.0.0"
+description = "Local-first LangGraph deep research agent that produces a fully sourced 50-80 page book."
+readme = "README.md"
+requires-python = ">=3.11"
+# One library per responsibility. Tested versions are recorded in requirements.lock.
+dependencies = [
+  "langgraph>=1.2,<2",                    # orchestration (StateGraph, conditional edges, interrupts)
+  "langgraph-checkpoint-sqlite>=3.1,<4",  # persistent local checkpointer
+  "langchain-core>=1.8,<2",               # prompt templates
+  "langchain-text-splitters>=1.1,<2",     # token-aware chunking
+  "google-genai>=3.3,<4",                 # authoritative Gemini / hosted Gemma transport
+  "tavily-python>=0.8.5,<1",              # Tavily search + extract
+  "httpx>=0.28,<1",                       # Google CSE adapter, page fetch, Ollama probe
+  "tenacity>=9.1,<10",                    # retry loops
+  "pydantic>=2.14,<3",
+  "pydantic-settings>=2.16,<3",
+  "pyyaml>=6,<7",
+  "structlog>=26,<27",                    # structured JSONL logging
+  "psutil>=7,<8",                         # RAM budget monitoring
+  "tiktoken>=0.14,<1",                    # local token estimate (flagged 'estimated')
+  "trafilatura>=2.3,<3",                  # page extraction, URL cleaning (courlan), simhash
+  "keyring>=25,<26",                      # OS keyring for API keys (preferred)
+  "cryptography>=46",                     # Fernet fallback when no keyring backend exists
+  "platformdirs>=4,<5",
+  "streamlit>=1.67,<2",                   # the only UI
+  "pandas>=2.2,<3",
+  "markdown-pdf>=1.13,<2",                # optional PDF export (markdown-it + PyMuPDF)
+]
+
+[project.optional-dependencies]
+# Only needed when "Enable local semantic retrieval" is switched on.
+semantic = ["langchain-ollama>=1,<2", "langchain-chroma>=1,<2"]
+dev = ["pytest>=9,<10"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]
+markers = ["live: opt-in tests that call real providers (never run automatically)"]

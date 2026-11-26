@@ -1,0 +1,43 @@
+# Versioned pricing snapshot used ONLY for the "paid-equivalent" estimate in the metrics report.
+# Copied from the official price table; update the date when you refresh it.
+snapshot_version: 1
+snapshot_date: "2026-11-15"
+source: https://ai.google.dev/gemini-api/docs/pricing
+currency: USD
+unit: per 1,000,000 tokens
+tier: Paid tier, Standard (text)
+models:
+  gemini-3.5-flash-lite:
+    input: 0.30
+    output: 2.50               # output price includes thinking tokens
+    free_tier_available: true
+  gemini-3.1-flash-lite:
+    input: 0.25
+    output: 1.50
+    free_tier_available: true
+  gemma-4-26b-a4b-it:
+    input: null                # Paid tier: "Not available" on the price table
+    output: null
+    free_tier_available: true
+    note: "N/A - no published paid rate"
+  gemma-4-31b-it:
+    input: null
+    output: null
+    free_tier_available: true
+    note: "N/A - no published paid rate"
+# Optional, clearly labelled what-if. Never presented as the model's actual price.
+comparison_scenario:
+  enabled: true
+  applies_to: [gemma-4-26b-a4b-it, gemma-4-31b-it]
+  using_rates_of: gemini-3.1-flash-lite
+  label: "Comparison scenario only: Gemma tokens priced at Gemini 3.1 Flash-Lite public rates"
+search:
+  tavily:
+    note: "Credits are reported when the API returns usage. USD value depends on the user's plan and is not estimated."
+  google_cse:
+    usd_per_1000_queries: 5.00
+    free_queries_per_day: 100
+    note: "LEGACY. Closed to new customers; existing customers must transition by 2027-01-01."
+  gemini_grounding:
+    usd_per_1000_requests: 14.00
+    note: "Not available on the free API tier for Gemini 3+ models. Paid tier: 5,000 free requests/month, then $14 per 1,000."

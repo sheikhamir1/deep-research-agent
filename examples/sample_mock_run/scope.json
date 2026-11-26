@@ -1,0 +1,26 @@
+{
+  "research_question": "[MOCK] What does the available evidence say about The future of solid-state batteries for electric vehicles?",
+  "scope_in": [
+    "core concepts of The future of solid-state batteries for electric vehicles",
+    "history and current state",
+    "applications and limitations"
+  ],
+  "scope_out": [
+    "personalised advice",
+    "topics excluded by the user"
+  ],
+  "audience": "Educated general reader",
+  "date_assumptions": "Mock assumption: foundational sources of any age are acceptable.",
+  "success_criteria": [
+    "every chapter cites stored sources",
+    "contradictions are surfaced"
+  ],
+  "key_terms": [
+    "The future of solid-state batteries for electric vehicles (mock term 1)",
+    "The future of solid-state batteries for electric vehicles (mock term 2)",
+    "The future of solid-state batteries for electric vehicles (mock term 3)",
+    "The future of solid-state batteries for electric vehicles (mock term 4)"
+  ],
+  "time_sensitive": false,
+  "high_stakes_domain": "none"
+}

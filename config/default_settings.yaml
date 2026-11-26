@@ -1,0 +1,63 @@
+# Default application settings. Everything here is editable in Streamlit and persisted locally
+# (data/app.sqlite, table "settings"). Values are validated/clamped by schemas/settings.py.
+llm:
+  long_models: [gemini-3.5-flash-lite, gemini-3.1-flash-lite]   # prompts > route_threshold_tokens
+  small_models: [gemma-4-26b-a4b-it, gemma-4-31b-it]            # frequent small-context calls
+  high_quality_small_model: gemma-4-31b-it
+  route_threshold_tokens: 10000
+  retries: 5                    # retries after the initial request (6 total attempts); max 6
+  backoff_strategy: exponential # exponential: 5,10,20,40,60(cap)  |  linear: 5,10,15,20,...
+  backoff_base_s: 5
+  backoff_cap_s: 60
+  linear_step_s: 5
+  jitter_ratio: 0.1
+  max_retry_after_s: 120
+  quota_cooldown_s: 60
+  per_key_concurrency: 1
+  requests_per_minute_per_key: 12
+  request_timeout_s: 180
+  temperature: 0.3
+  context_safety_margin: 0.8
+  gemma_thinking_level: default
+  allow_cross_pool_fallback: false
+search:
+  provider_priority: [tavily, google_cse, gemini_grounding]
+  enabled: {tavily: true, google_cse: false, gemini_grounding: false}
+  max_results: 20               # Tavily documented maximum
+  depth: advanced
+  include_raw_content: true
+  transient_retries: 2
+  key_cooldown_s: 60
+  allow_paid_grounding: false
+retrieval:
+  semantic_enabled: false
+  ollama_base_url: http://localhost:11434
+  embedding_model: "qwen3-embedding:0.6b"
+  allow_embedding_model_override: false
+  embed_batch_size: 16
+  top_k: 10
+  evidence_token_budget: 9000
+performance:
+  ram_budget_mb: 2048
+  ram_pause_ratio: 0.85
+  search_batch_size: 5
+  extraction_batch_size: 4
+  extraction_concurrency: 2
+  quality_batch_size: 5
+  claims_batch_size: 3
+  write_batch_sections: 1
+  chunk_tokens: 1000
+  chunk_overlap_tokens: 100
+  max_concurrent_runs: 1
+research:
+  max_subtopics: 10
+  queries_per_subtopic: 3
+  max_gap_iterations: 2
+  min_sources: 40
+  max_sources: 80
+  max_search_calls: 60
+  max_sources_per_domain: 6
+  min_quality_score: 0.3
+  max_revision_rounds: 1
+  max_retry_rounds: 1
+pdf_export: true

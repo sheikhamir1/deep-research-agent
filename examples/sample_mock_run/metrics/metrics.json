@@ -1,0 +1,522 @@
+{
+  "generated_at": "2026-11-15T01:27:06Z",
+  "app_version": "1.0.0",
+  "run_id": "20261115-012701-the-future-of-solid-state-batter-25f1",
+  "topic": "The future of solid-state batteries for electric vehicles",
+  "mode": "mock",
+  "status": "completed",
+  "status_reason": "",
+  "attempt": 1,
+  "created_at": "2026-11-15T01:27:01Z",
+  "started_at": "2026-11-15T01:27:01Z",
+  "finished_at": "2026-11-15T01:27:06Z",
+  "elapsed_s": 5.1,
+  "search_stop_reason": "diminishing_returns: last iteration added only 0 new source(s)",
+  "target_pages": 60,
+  "target_words": 18000,
+  "book_words": 18466,
+  "pages_estimate": 61.6,
+  "pdf_pages": 61,
+  "llm": {
+    "totals": {
+      "attempts": 132,
+      "success": 128,
+      "failed": 4,
+      "retries": 4,
+      "prompt_tokens": 461149,
+      "output_tokens": 39685,
+      "thinking_tokens": 1320,
+      "total_tokens": 502154,
+      "estimated_rows": 3,
+      "backoff_s": 21.81,
+      "duration_ms": 171,
+      "units": 128
+    },
+    "by_model": [
+      {
+        "name": "gemma-4-26b-a4b-it",
+        "attempts": 98,
+        "success": 94,
+        "failed": 4,
+        "prompt_tokens": 217128,
+        "output_tokens": 18654,
+        "thinking_tokens": 1128,
+        "total_tokens": 236910,
+        "estimated_rows": 3,
+        "backoff_s": 21.8,
+        "duration_ms": 97
+      },
+      {
+        "name": "gemini-3.5-flash-lite",
+        "attempts": 18,
+        "success": 18,
+        "failed": 0,
+        "prompt_tokens": 185239,
+        "output_tokens": 16300,
+        "thinking_tokens": 0,
+        "total_tokens": 201539,
+        "estimated_rows": 0,
+        "backoff_s": 0.0,
+        "duration_ms": 54
+      },
+      {
+        "name": "gemma-4-31b-it",
+        "attempts": 16,
+        "success": 16,
+        "failed": 0,
+        "prompt_tokens": 58782,
+        "output_tokens": 4731,
+        "thinking_tokens": 192,
+        "total_tokens": 63705,
+        "estimated_rows": 0,
+        "backoff_s": 0.0,
+        "duration_ms": 20
+      }
+    ],
+    "by_node": [
+      {
+        "name": "write_chapter_batches",
+        "attempts": 20,
+        "success": 20,
+        "failed": 0,
+        "prompt_tokens": 205042,
+        "output_tokens": 18137,
+        "thinking_tokens": 24,
+        "total_tokens": 223203,
+        "estimated_rows": 0,
+        "backoff_s": 0.0,
+        "duration_ms": 60
+      },
+      {
+        "name": "build_evidence_and_claim_ledger",
+        "attempts": 79,
+        "success": 78,
+        "failed": 1,
+        "prompt_tokens": 183862,
+        "output_tokens": 13657,
+        "thinking_tokens": 936,
+        "total_tokens": 198455,
+        "estimated_rows": 0,
+        "backoff_s": 1.0,
+        "duration_ms": 78
+      },
+      {
+        "name": "evaluate_source_quality",
+        "attempts": 15,
+        "success": 12,
+        "failed": 3,
+        "prompt_tokens": 29766,
+        "output_tokens": 2912,
+        "thinking_tokens": 144,
+        "total_tokens": 32822,
+        "estimated_rows": 3,
+        "backoff_s": 20.8,
+        "duration_ms": 17
+      },
+      {
+        "name": "verify_chapters_and_citations",
+        "attempts": 10,
+        "success": 10,
+        "failed": 0,
+        "prompt_tokens": 28442,
+        "output_tokens": 260,
+        "thinking_tokens": 120,
+        "total_tokens": 28822,
+        "estimated_rows": 0,
+        "backoff_s": 0.0,
+        "duration_ms": 10
+      },
+      {
+        "name": "resolve_revisions",
+        "attempts": 1,
+        "success": 1,
+        "failed": 0,
+        "prompt_tokens": 5505,
+        "output_tokens": 926,
+        "thinking_tokens": 12,
+        "total_tokens": 6443,
+        "estimated_rows": 0,
+        "backoff_s": 0.0,
+        "duration_ms": 2
+      },
+      {
+        "name": "create_book_outline",
+        "attempts": 1,
+        "success": 1,
+        "failed": 0,
+        "prompt_tokens": 2832,
+        "output_tokens": 1389,
+        "thinking_tokens": 12,
+        "total_tokens": 4233,
+        "estimated_rows": 0,
+        "backoff_s": 0.0,
+        "duration_ms": 2
+      },
+      {
+        "name": "generate_search_queries",
+        "attempts": 1,
+        "success": 1,
+        "failed": 0,
+        "prompt_tokens": 715,
+        "output_tokens": 1127,
+        "thinking_tokens": 12,
+        "total_tokens": 1854,
+        "estimated_rows": 0,
+        "backoff_s": 0.0,
+        "duration_ms": 1
+      },
+      {
+        "name": "research_gap_check",
+        "attempts": 1,
+        "success": 1,
+        "failed": 0,
+        "prompt_tokens": 1526,
+        "output_tokens": 86,
+        "thinking_tokens": 12,
+        "total_tokens": 1624,
+        "estimated_rows": 0,
+        "backoff_s": 0.0,
+        "duration_ms": 1
+      },
+      {
+        "name": "compile_book_and_references",
+        "attempts": 1,
+        "success": 1,
+        "failed": 0,
+        "prompt_tokens": 1009,
+        "output_tokens": 296,
+        "thinking_tokens": 12,
+        "total_tokens": 1317,
+        "estimated_rows": 0,
+        "backoff_s": 0.0,
+        "duration_ms": 0
+      },
+      {
+        "name": "build_research_plan",
+        "attempts": 1,
+        "success": 1,
+        "failed": 0,
+        "prompt_tokens": 631,
+        "output_tokens": 672,
+        "thinking_tokens": 12,
+        "total_tokens": 1315,
+        "estimated_rows": 0,
+        "backoff_s": 0.0,
+        "duration_ms": 0
+      },
+      {
+        "name": "final_quality_audit",
+        "attempts": 1,
+        "success": 1,
+        "failed": 0,
+        "prompt_tokens": 1191,
+        "output_tokens": 23,
+        "thinking_tokens": 12,
+        "total_tokens": 1226,
+        "estimated_rows": 0,
+        "backoff_s": 0.0,
+        "duration_ms": 0
+      },
+      {
+        "name": "scope_topic",
+        "attempts": 1,
+        "success": 1,
+        "failed": 0,
+        "prompt_tokens": 628,
+        "output_tokens": 200,
+        "thinking_tokens": 12,
+        "total_tokens": 840,
+        "estimated_rows": 0,
+        "backoff_s": 0.0,
+        "duration_ms": 0
+      }
+    ],
+    "by_key": [
+      {
+        "name": "google_mock_01",
+        "attempts": 132,
+        "success": 128,
+        "failed": 4,
+        "prompt_tokens": 461149,
+        "output_tokens": 39685,
+        "thinking_tokens": 1320,
+        "total_tokens": 502154,
+        "estimated_rows": 3,
+        "backoff_s": 21.8,
+        "duration_ms": 171
+      }
+    ],
+    "by_route": [
+      {
+        "name": "small",
+        "attempts": 114,
+        "success": 110,
+        "failed": 4,
+        "prompt_tokens": 275910,
+        "output_tokens": 23385,
+        "thinking_tokens": 1320,
+        "total_tokens": 300615,
+        "estimated_rows": 3,
+        "backoff_s": 21.8,
+        "duration_ms": 117
+      },
+      {
+        "name": "long",
+        "attempts": 18,
+        "success": 18,
+        "failed": 0,
+        "prompt_tokens": 185239,
+        "output_tokens": 16300,
+        "thinking_tokens": 0,
+        "total_tokens": 201539,
+        "estimated_rows": 0,
+        "backoff_s": 0.0,
+        "duration_ms": 54
+      }
+    ],
+    "errors": [
+      {
+        "error_class": "rate_limit",
+        "http_status": 429,
+        "model": "gemma-4-26b-a4b-it",
+        "key_alias": "google_mock_01",
+        "n": 2
+      },
+      {
+        "error_class": "invalid_output",
+        "http_status": null,
+        "model": "gemma-4-26b-a4b-it",
+        "key_alias": "google_mock_01",
+        "n": 1
+      },
+      {
+        "error_class": "server",
+        "http_status": 503,
+        "model": "gemma-4-26b-a4b-it",
+        "key_alias": "google_mock_01",
+        "n": 1
+      }
+    ]
+  },
+  "search": [
+    {
+      "provider": "mock",
+      "kind": "search",
+      "calls": 32,
+      "success": 32,
+      "failed": 0,
+      "results": 256,
+      "credits": 0.0,
+      "duration_ms": 104
+    }
+  ],
+  "queries": {
+    "done": 32
+  },
+  "sources": {
+    "found": 219,
+    "selected": 80,
+    "extracted": 58,
+    "duplicates": 22,
+    "snippet_only": 0,
+    "pending": 0,
+    "domains": 32,
+    "usable": 58,
+    "cited": 58
+  },
+  "claims": {
+    "contested": 20,
+    "corroborated": 10,
+    "single_source": 134
+  },
+  "chapters": 10,
+  "sections": {
+    "revised": 1,
+    "written": 19
+  },
+  "work_items": {
+    "done": 130
+  },
+  "issues": [
+    {
+      "kind": "source_conflict",
+      "severity": "info",
+      "n": 20
+    }
+  ],
+  "nodes": [
+    {
+      "node": "intake_and_validate",
+      "batches": 1,
+      "items": 0,
+      "seconds": 0.21,
+      "errors": 0
+    },
+    {
+      "node": "scope_topic",
+      "batches": 1,
+      "items": 0,
+      "seconds": 0.01,
+      "errors": 0
+    },
+    {
+      "node": "build_research_plan",
+      "batches": 1,
+      "items": 0,
+      "seconds": 0.0,
+      "errors": 0
+    },
+    {
+      "node": "generate_search_queries",
+      "batches": 2,
+      "items": 0,
+      "seconds": 0.01,
+      "errors": 0
+    },
+    {
+      "node": "search_provider_batches",
+      "batches": 7,
+      "items": 32,
+      "seconds": 0.19,
+      "errors": 0
+    },
+    {
+      "node": "normalize_deduplicate_results",
+      "batches": 3,
+      "items": 256,
+      "seconds": 0.08,
+      "errors": 0
+    },
+    {
+      "node": "extract_source_batches",
+      "batches": 21,
+      "items": 80,
+      "seconds": 1.11,
+      "errors": 0
+    },
+    {
+      "node": "evaluate_source_quality",
+      "batches": 13,
+      "items": 58,
+      "seconds": 0.17,
+      "errors": 0
+    },
+    {
+      "node": "build_evidence_and_claim_ledger",
+      "batches": 27,
+      "items": 78,
+      "seconds": 0.79,
+      "errors": 0
+    },
+    {
+      "node": "research_gap_check",
+      "batches": 2,
+      "items": 0,
+      "seconds": 0.02,
+      "errors": 0
+    },
+    {
+      "node": "create_book_outline",
+      "batches": 1,
+      "items": 0,
+      "seconds": 0.01,
+      "errors": 0
+    },
+    {
+      "node": "allocate_chapter_budgets",
+      "batches": 1,
+      "items": 0,
+      "seconds": 0.0,
+      "errors": 0
+    },
+    {
+      "node": "write_chapter_batches",
+      "batches": 20,
+      "items": 20,
+      "seconds": 0.6,
+      "errors": 0
+    },
+    {
+      "node": "verify_chapters_and_citations",
+      "batches": 10,
+      "items": 10,
+      "seconds": 0.09,
+      "errors": 0
+    },
+    {
+      "node": "resolve_revisions",
+      "batches": 1,
+      "items": 1,
+      "seconds": 0.03,
+      "errors": 0
+    },
+    {
+      "node": "compile_book_and_references",
+      "batches": 1,
+      "items": 0,
+      "seconds": 0.03,
+      "errors": 0
+    },
+    {
+      "node": "final_quality_audit",
+      "batches": 1,
+      "items": 0,
+      "seconds": 1.4,
+      "errors": 0
+    },
+    {
+      "node": "generate_metrics_and_run_summary",
+      "batches": 1,
+      "items": 0,
+      "seconds": 0.01,
+      "errors": 0
+    }
+  ],
+  "memory": {
+    "peak_rss_mb": 200,
+    "reductions": 0,
+    "budget_mb": 2048
+  },
+  "retrieval_mode": "lexical (FTS5/BM25)",
+  "cost": {
+    "snapshot_date": "2026-11-15",
+    "source": "https://ai.google.dev/gemini-api/docs/pricing",
+    "tier": "Paid tier, Standard (text)",
+    "currency": "USD",
+    "models": [
+      {
+        "model": "gemma-4-26b-a4b-it",
+        "prompt_tokens": 217128,
+        "output_tokens": 18654,
+        "thinking_tokens": 1128,
+        "usd": null,
+        "note": "N/A - no published paid rate"
+      },
+      {
+        "model": "gemini-3.5-flash-lite",
+        "prompt_tokens": 185239,
+        "output_tokens": 16300,
+        "thinking_tokens": 0,
+        "usd": 0.096322,
+        "note": "$0.30 in / $2.50 out per 1M tokens"
+      },
+      {
+        "model": "gemma-4-31b-it",
+        "prompt_tokens": 58782,
+        "output_tokens": 4731,
+        "thinking_tokens": 192,
+        "usd": null,
+        "note": "N/A - no published paid rate"
+      }
+    ],
+    "total_usd": 0.096322,
+    "scenario_label": "Comparison scenario only: Gemma tokens priced at Gemini 3.1 Flash-Lite public rates",
+    "scenario_usd": 0.106035,
+    "is_mock": true,
+    "search_notes": {
+      "tavily": "Credits are reported when the API returns usage. USD value depends on the user's plan and is not estimated.",
+      "google_cse": "LEGACY. Closed to new customers; existing customers must transition by 2027-01-01.",
+      "gemini_grounding": "Not available on the free API tier for Gemini 3+ models. Paid tier: 5,000 free requests/month, then $14 per 1,000."
+    }
+  }
+}

@@ -1,0 +1,44 @@
+# Deep Research Agent - run with:  docker compose up -d --build
+# Then open http://localhost:8501   (full guide: DOCKER.md)
+name: deep-research-agent
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        # Set to "1" and rebuild to add the packages for local semantic retrieval (Ollama + Chroma).
+        INSTALL_SEMANTIC: "0"
+    image: deep-research-agent:1.0.0
+    container_name: deep-research-agent
+    init: true                       # reaps finished worker processes
+    restart: unless-stopped
+    stop_grace_period: 20s
+    ports:
+      # Left side = address and port on YOUR computer. 127.0.0.1 keeps the app private to this machine.
+      # If 8501 is already in use, change only the middle number, e.g. "127.0.0.1:8600:8501".
+      - "127.0.0.1:8501:8501"
+    env_file:
+      # Optional bootstrap API keys (copy .env.example to .env). Needs Docker Compose 2.24 or newer;
+      # on older versions create an empty .env file instead.
+      - path: .env
+        required: false
+    environment:
+      # These always win over anything in .env.
+      DRA_DATA_DIR: /data
+      DRA_CONFIG_DIR: /config
+      DRA_LOGS_DIR: /logs
+      DRA_DISABLE_KEYRING: "1"
+      # Only used when "Enable local semantic retrieval" is on: Ollama running on your computer.
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # makes the line above work on Linux too
+    volumes:
+      - dra-data:/data       # database, runs (books, sources, checkpoints), encrypted API keys
+      - dra-config:/config   # encryption key for the API keys - deliberately separate from /data
+      - dra-logs:/logs       # app.log, worker.log
+
+volumes:
+  dra-data:
+  dra-config:
+  dra-logs:

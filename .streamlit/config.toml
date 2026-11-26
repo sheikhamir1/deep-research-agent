@@ -1,0 +1,7 @@
+[server]
+headless = true
+# Local-first: bind to localhost by default. Override with --server.address if you really need LAN access.
+address = "localhost"
+
+[browser]
+gatherUsageStats = false
