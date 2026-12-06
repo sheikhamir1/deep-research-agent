@@ -178,7 +178,7 @@ def test_per_node_logs_are_structured_and_secret_free(finished):
     batch = [e for e in events if e["event"] == "node_end" and e["node"] == "extract_source_batches"]
     assert all(e.get("batch_id", "").startswith("b") and "item_count" in e for e in batch)
     calls = [e for e in events if e["event"] == "llm_call"]
-    assert calls and all(e["key"] == "google_mock_01" for e in calls)  # masked alias only
+    assert calls and all(e["key"] == "nvidia_mock_01" for e in calls)  # masked alias only
     text = "\n".join(lines) + (finished["dir"] / "logs/run.log").read_text()
     assert "mock-secret" not in text
     assert max(len(line) for line in lines) < 4_000  # no prompts or page bodies in logs
@@ -233,9 +233,9 @@ def test_long_requests_route_to_flash_lite_and_small_to_gemma(finished):
     assert rows
     for r in rows:
         if r["estimated_input_tokens"] > 10_000:
-            assert r["route"] == "long" and r["model"].startswith("gemini-")
+            assert r["route"] == "long" and r["model"].startswith("nvidia/")
         else:
-            assert r["route"] == "small" and r["model"].startswith("gemma-")
+            assert r["route"] == "small" and r["model"].startswith("nvidia/")
 
 
 # =========================================================================== batching + memory
@@ -303,20 +303,25 @@ def test_run_fails_over_to_second_key_when_first_project_is_out_of_quota(base):
 
     cfg = small_cfg()
     cfg.settings.llm.retries = 1
-    run_id, status = runner.run_and_wait(base, cfg, transport=MockTransport(fault_hook=hook), pools=two_key_pools(),
+    run_id, status = runner.run_and_wait(base, cfg, transport=MockTransport(fault_hook=hook),
+                                         pools={"nvidia": KeyPool("nvidia", [ApiKey("nvidia_key_01", "nvidia", "secret-a", "project-a"),
+                                                                              ApiKey("nvidia_key_02", "nvidia", "secret-b", "project-b")])},
                                          providers=[MockSearchProvider()], sleep=lambda s: None)
     db = runner.open_db(base)
     assert status in ("completed", "completed_with_warnings")
     by_key = {r["key_alias"]: (r["ok"], r["bad"]) for r in db.query(
         "SELECT key_alias, SUM(status='success') AS ok, SUM(status<>'success') AS bad FROM llm_calls WHERE run_id=? GROUP BY key_alias", (run_id,))}
-    assert by_key["google_key_01"][0] == 0 and by_key["google_key_01"][1] >= 2  # key A: model 1, then model 2
-    assert by_key["google_key_02"][0] > 20 and by_key["google_key_02"][1] == 0
+    assert by_key["nvidia_key_01"][0] == 0 and by_key["nvidia_key_01"][1] >= 2  # key A: model 1, then model 2
+    assert by_key["nvidia_key_02"][0] > 20 and by_key["nvidia_key_02"][1] == 0
     first = db.query("SELECT key_alias, model FROM llm_calls WHERE run_id=? ORDER BY started_at, rowid LIMIT 5", (run_id,))
     assert [(r["key_alias"], r["model"]) for r in first[:5]] == [
-        ("google_key_01", "gemma-4-26b-a4b-it"), ("google_key_01", "gemma-4-26b-a4b-it"),
-        ("google_key_01", "gemma-4-31b-it"), ("google_key_01", "gemma-4-31b-it"), ("google_key_02", "gemma-4-26b-a4b-it")]
+        ("nvidia_key_01", "nvidia/nemotron-3.5-lightning-30b-a3b"),
+        ("nvidia_key_01", "nvidia/nemotron-3.5-lightning-30b-a3b"),
+        ("nvidia_key_02", "nvidia/nemotron-3.5-lightning-30b-a3b"),
+        ("nvidia_key_02", "nvidia/nemotron-3.5-lightning-30b-a3b"),
+        ("nvidia_key_02", "nvidia/nemotron-3.5-lightning-30b-a3b")]
     summary = (Path(db.scalar("SELECT run_dir FROM runs WHERE id=?", (run_id,))) / "run_summary.md").read_text()
-    assert "google_key_02" in summary and "secret-a" not in summary and "secret-b" not in summary
+    assert "nvidia_key_02" in summary and "secret-a" not in summary and "secret-b" not in summary
 
 
 def test_provider_exhaustion_defers_unit_and_run_is_partial_then_retry_completes(base):
@@ -331,19 +336,19 @@ def test_provider_exhaustion_defers_unit_and_run_is_partial_then_retry_completes
     cfg.settings.research.max_retry_rounds = 1
     db = runner.open_db(base)
     run_id = runner.create_run(db, base, cfg)
-    kwargs = dict(transport=MockTransport(fault_hook=hook), pools=two_key_pools(), providers=[MockSearchProvider()], sleep=lambda s: None)
+    kwargs = dict(transport=MockTransport(fault_hook=hook),
+                  pools={"nvidia": KeyPool("nvidia", [ApiKey("nvidia_key_01", "nvidia", "secret-a", "project-a"),
+                                                       ApiKey("nvidia_key_02", "nvidia", "secret-b", "project-b")])},
+                  providers=[MockSearchProvider()], sleep=lambda s: None)
     status = runner.execute_run(base, run_id, db=db, **kwargs)
     run_dir = Path(db.scalar("SELECT run_dir FROM runs WHERE id=?", (run_id,)))
     assert status == "partial"  # never 'completed' while required content is missing
     item = db.one("SELECT * FROM work_items WHERE run_id=? AND item_id='write:02-01'", (run_id,))
     assert item["status"] == DEFERRED
     tried = json.loads(item["tried_json"])
-    assert [(t["key"], t["model"]) for t in tried] == [  # every key/model pair of the pool was tried, in order
-        ("google_key_01", "gemini-3.5-flash-lite"), ("google_key_01", "gemini-3.1-flash-lite"),
-        ("google_key_02", "gemini-3.5-flash-lite"), ("google_key_02", "gemini-3.1-flash-lite")] or \
-        [(t["key"], t["model"]) for t in tried] == [
-        ("google_key_01", "gemma-4-31b-it"), ("google_key_01", "gemma-4-26b-a4b-it"),
-        ("google_key_02", "gemma-4-31b-it"), ("google_key_02", "gemma-4-26b-a4b-it")]
+    assert [(t["key"], t["model"]) for t in tried] == [
+        ("nvidia_key_01", "nvidia/nemotron-3.5-lightning-30b-a3b"),
+        ("nvidia_key_02", "nvidia/nemotron-3.5-lightning-30b-a3b")]
     assert db.scalar("SELECT COUNT(*) FROM sections WHERE run_id=? AND status IN ('written','revised')", (run_id,)) == 5  # independent work continued
     book = (run_dir / "book.md").read_text()
     assert "Section not generated" in book and "# Chapter 3:" in book and "# References" in book
@@ -456,6 +461,8 @@ def test_resume_after_crash_does_not_duplicate_work(base):
 
 def test_killed_worker_process_is_detected_and_resumed(base):
     """True termination: SIGKILL the background worker mid-run, then resume from the checkpoint."""
+    if not hasattr(signal, "SIGKILL"):
+        pytest.skip("SIGKILL is not available on this platform (Windows)")
     db = runner.open_db(base)
     run_id = runner.create_run(db, base, small_cfg(mock_delay_s=0.08))
     pid = runner.launch_worker(base, run_id)
@@ -526,10 +533,12 @@ def test_preflight_validates_configuration_without_generation_calls(base):
     assert passed(run_preflight(db, base, small_cfg()))  # mock mode needs no keys
     live = small_cfg()
     live.mode = "live"
+    live.settings.llm.long_models = ["nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/missing-model"]
+    live.settings.llm.small_models = ["nvidia/small-model"]
     checks = run_preflight(db, base, live)
     assert not passed(checks)
     failing = {c.name for c in checks if c.status == FAIL}
-    assert "Google Gemini API keys" in failing and any(n.startswith("Search") for n in failing)
+    assert "NVIDIA NIM API keys" in failing and any(n.startswith("Search") for n in failing)
 
     class Probe:
         name, is_mock = "probe", True
@@ -540,15 +549,16 @@ def test_preflight_validates_configuration_without_generation_calls(base):
             raise AssertionError("preflight must not generate")
 
         def model_info(self, api_key, model):
-            if model == "gemini-3.1-flash-lite":
+            if model == "nvidia/missing-model":
                 raise LLMError("not_found", "model not found", 404)
             return {"name": model, "input_token_limit": 123_456, "output_token_limit": 4_096, "supported_actions": ["generateContent"]}
 
-    pool = two_key_pools()["google"]
+    pool = KeyPool("nvidia", [ApiKey("nvidia_key_01", "nvidia", "secret-a", "project-a"),
+                              ApiKey("nvidia_key_02", "nvidia", "secret-b", "project-b")])
     results = {c.name: c for c in check_models(db, live, pool, Probe())}
-    assert results["Model gemini-3.5-flash-lite"].status == OK and "123,456" in results["Model gemini-3.5-flash-lite"].detail
-    assert results["Model gemini-3.1-flash-lite"].status == FAIL
-    assert results["Model gemma-4-26b-a4b-it"].status == OK and Probe.generated == 0
+    assert results["Model nvidia/nemotron-3.5-lightning-30b-a3b"].status == OK and "123,456" in results["Model nvidia/nemotron-3.5-lightning-30b-a3b"].detail
+    assert results["Model nvidia/missing-model"].status == FAIL
+    assert results["Model nvidia/small-model"].status == OK and Probe.generated == 0
     assert "Long-context pool (> threshold)" not in results  # one working model keeps the pool usable
 
 

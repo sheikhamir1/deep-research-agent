@@ -40,12 +40,12 @@ def test_settings_roundtrip_and_yaml_defaults_are_valid(data_dir):
     again = load_settings(db)
     assert again.llm.retries == 6 and again.search.depth == "basic"
     raw = yaml.safe_load((config_dir() / "default_settings.yaml").read_text())
-    assert AppSettings.model_validate(raw).llm.long_models == ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+    assert AppSettings.model_validate(raw).llm.long_models == ["nvidia/nemotron-3.5-lightning-30b-a3b"]
 
 
 def test_registry_and_pricing_snapshot_match_verified_baseline():
     reg = load_model_registry()["models"]
-    assert set(reg) == {"gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-26b-a4b-it", "gemma-4-31b-it"}
+    assert set(reg) == {"gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-26b-a4b-it", "gemma-4-31b-it", "nvidia/nemotron-3.5-lightning-30b-a3b"}
     for mid in ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"):
         assert (reg[mid]["input_token_limit"], reg[mid]["output_token_limit"]) == (1_048_576, 65_536)
     price = load_pricing_snapshot()

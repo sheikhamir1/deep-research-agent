@@ -15,7 +15,7 @@ from typing import Any, Optional
 import psutil
 
 from deep_research.llm.registry import ModelRegistry
-from deep_research.llm.transport import GoogleGenAITransport, LLMError, LLMTransport
+from deep_research.llm.transport import LLMError, LLMTransport, NvidiaTransport
 from deep_research.schemas.settings import EMBEDDING_MODEL_TAG, RunConfig
 from deep_research.search.router import PROVIDER_FACTORIES, build_providers
 from deep_research.storage.db import Database
@@ -103,15 +103,15 @@ def test_key(db: Database, base_dir: Path, alias: str, cfg_settings: Any, *,
     if key is None or not key.secret:
         update_key(db, alias, status="invalid", last_error="secret not found in the secret store")
         return Check(alias, FAIL, "The secret for this key is missing from the secret store. Remove the key and add it again.")
-    if provider == "google":
-        transport = transport or GoogleGenAITransport()
-        model = (cfg_settings.llm.small_models + cfg_settings.llm.long_models)[0]
+    if provider == "nvidia":
+        transport = transport or NvidiaTransport()
+        model = (cfg_settings.llm.small_models + cfg_settings.llm.long_models)[0] if (cfg_settings.llm.small_models or cfg_settings.llm.long_models) else "nvidia/nemotron-3.5-lightning-30b-a3b"
         try:
             info = transport.model_info(key.secret, model)
         except LLMError as exc:
             if exc.kind == "auth":
                 update_key(db, alias, status="invalid", last_error="key rejected (401/403)")
-                return Check(alias, FAIL, "Key rejected by the Gemini API (invalid, revoked or not permitted).")
+                return Check(alias, FAIL, "Key rejected by the NVIDIA NIM API (invalid or revoked).")
             if exc.kind == "not_found":
                 update_key(db, alias, status="healthy", last_error="")
                 return Check(alias, WARN, f"Key accepted, but model `{model}` is not available to it (404).")
@@ -119,7 +119,7 @@ def test_key(db: Database, base_dir: Path, alias: str, cfg_settings: Any, *,
             return Check(alias, WARN, f"Could not verify: {exc.kind} {exc.status_code or ''}. Try again later.")
         except Exception as exc:
             update_key(db, alias, status="error", last_error=type(exc).__name__)
-            return Check(alias, WARN, f"Could not reach the Gemini API ({type(exc).__name__}).")
+            return Check(alias, WARN, f"Could not reach the NVIDIA NIM API ({type(exc).__name__}).")
         update_key(db, alias, status="healthy", last_error="")
         return Check(alias, OK, f"Key works; `{model}` input limit {info.get('input_token_limit') or 'not reported'} tokens.")
     available = providers or {p.key_provider: p for p in (factory(cfg_settings.search) for factory in PROVIDER_FACTORIES.values())
@@ -174,18 +174,18 @@ def run_preflight(db: Database, base_dir: Path, cfg: RunConfig, *, transport: Op
     if cfg.mode == "mock":
         checks.append(Check("Mode", OK, "Mock mode: no LLM or search API is called and no quota is used. Output is synthetic."))
     else:
-        # ---- LLM keys + models
-        pool = load_pool(db, secrets, "google")
+        # ---- LLM keys + models (NVIDIA ONLY; Google is never used)
+        primary = "nvidia"
+        pool = load_pool(db, secrets, primary)
+        transport = NvidiaTransport()
         usable = pool.usable()
+        label = "NVIDIA NIM API keys"
         if not usable:
-            checks.append(Check("Google Gemini API keys", FAIL, "No enabled key. Add one under LLM settings (or set GOOGLE_API_KEYS)."))
+            checks.append(Check(label, FAIL, "No enabled key. Add one under LLM settings (or set NVIDIA_API_KEYS)."))
         else:
             groups = {k.group for k in usable}
-            checks.append(Check("Google Gemini API keys", OK, f"{len(usable)} usable key(s) in {len(groups)} project group(s): "
-                                                              f"{', '.join(k.alias for k in usable)}."))
-            if len(usable) > len(groups):
-                checks.append(Check("Key project groups", OK, "Keys sharing a project group share quota; on a 429 the whole "
-                                                              "group cools down and the next group is used."))
+            checks.append(Check(label, OK, f"{len(usable)} usable key(s) in {len(groups)} project group(s): "
+                                              f"{', '.join(k.alias for k in usable)}."))
             if check_models_live:
                 checks += check_models(db, cfg, pool, transport)
         # ---- search providers

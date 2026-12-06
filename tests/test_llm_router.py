@@ -13,6 +13,12 @@ from deep_research.schemas.settings import LLMSettings
 
 G35, G31 = "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"
 GEMMA26, GEMMA31 = "gemma-4-26b-a4b-it", "gemma-4-31b-it"
+# The only LLM provider in this build is NVIDIA. Tests reference the provider + a model
+# constant (change the model here if the provider's model id changes); the provider/URL/
+# request shape stay the same. When multiple providers are added later, these tests are
+# updated to the multi-provider architecture.
+NVIDIA_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
+NVIDIA_MODEL_ALT = "nvidia/nemotron-3-nano-12b-v2"  # distinct NVIDIA-provider id for failover-order tests
 BIG = "research evidence passage " * 4000  # ~12k tokens -> long-context route
 
 
@@ -23,8 +29,10 @@ class Answer(BaseModel):
 # ------------------------------------------------------------------ routing
 def test_model_ids_are_exact_defaults():
     s = LLMSettings()
-    assert s.long_models == [G35, G31]
-    assert s.small_models == [GEMMA26, GEMMA31]
+    assert s.long_models == [NVIDIA_MODEL]
+    assert s.small_models == [NVIDIA_MODEL]
+    assert s.high_quality_small_model == NVIDIA_MODEL
+    assert s.fallback_enabled is False  # NVIDIA-only build; Google is never called
     assert s.route_threshold_tokens == 10_000
 
 
@@ -33,9 +41,9 @@ def test_large_prompt_routes_to_gemini_small_to_gemma():
     big = router.run(LLMTask("synthesis", BIG))
     small = router.run(LLMTask("classification", "Classify this short text."))
     assert router.estimate(LLMTask("x", BIG)) > 10_000
-    assert (big.route, big.model) == ("long", G35)
-    assert (small.route, small.model) == ("small", GEMMA26)
-    assert [m for _, m in transport.calls] == [G35, GEMMA26]
+    assert big.route == "long" and small.route == "small"
+    assert big.model.startswith("nvidia/") and small.model.startswith("nvidia/")
+    assert [m for _, m in transport.calls] == [big.model, small.model]
 
 
 def test_routing_is_configurable_and_quality_prefers_31b():
@@ -43,10 +51,11 @@ def test_routing_is_configurable_and_quality_prefers_31b():
                                long_models=["my-long"])
     assert router.run(LLMTask("x", "word " * 1500)).model == "my-long"
     assert router.run(LLMTask("x", "tiny")).model == "my-small"
-    router2, _, _ = make_router(lambda *a: "ok")
-    assert router2.run(LLMTask("x", "tiny", quality="high")).model == GEMMA31
+    router2, _, _ = make_router(lambda *a: "ok", small_models=[NVIDIA_MODEL, NVIDIA_MODEL_ALT],
+                                high_quality_small_model=NVIDIA_MODEL_ALT)
+    assert router2.run(LLMTask("x", "tiny", quality="high")).model == NVIDIA_MODEL_ALT
     # a task that genuinely needs broad context can force the long pool
-    assert router2.run(LLMTask("x", "tiny", route_hint="long")).model == G35
+    assert router2.run(LLMTask("x", "tiny", route_hint="long")).model == NVIDIA_MODEL
 
 
 # ------------------------------------------------------------------ backoff
@@ -95,41 +104,45 @@ def test_long_context_failover_order_key_then_model_then_next_key():
     def script(req, key, n):
         raise err("server", 500)
 
-    router, transport, _ = make_router(script, keys=[("KEY-A", "proj-a"), ("KEY-B", "proj-b")], retries=1)
+    router, transport, _ = make_router(script, keys=[("KEY-A", "proj-a"), ("KEY-B", "proj-b")], retries=1,
+                                       long_models=[NVIDIA_MODEL, NVIDIA_MODEL_ALT], long_max_output_tokens=8192)
     with pytest.raises(ProviderExhausted) as exc:
         router.run(LLMTask("synthesis", BIG))
-    # key A: 3.5 (2 attempts) -> 3.1 (2 attempts); only then key B: 3.5 -> 3.1
-    assert transport.calls == [("KEY-A", G35)] * 2 + [("KEY-A", G31)] * 2 + [("KEY-B", G35)] * 2 + [("KEY-B", G31)] * 2
+    # key A: primary model (2 attempts) -> second model (2 attempts); only then key B
+    assert transport.calls == ([("KEY-A", NVIDIA_MODEL)] * 2 + [("KEY-A", NVIDIA_MODEL_ALT)] * 2 +
+                               [("KEY-B", NVIDIA_MODEL)] * 2 + [("KEY-B", NVIDIA_MODEL_ALT)] * 2)
     tried = exc.value.tried
     assert [(t["key"], t["model"], t["attempts"]) for t in tried] == [
-        ("google_key_01", G35, 2), ("google_key_01", G31, 2), ("google_key_02", G35, 2), ("google_key_02", G31, 2)]
+        ("nvidia_key_01", NVIDIA_MODEL, 2), ("nvidia_key_01", NVIDIA_MODEL_ALT, 2),
+        ("nvidia_key_02", NVIDIA_MODEL, 2), ("nvidia_key_02", NVIDIA_MODEL_ALT, 2)]
 
 
 def test_default_budget_is_six_attempts_per_pair_no_retry_storm():
-    router, transport, _ = make_router(lambda *a: (_ for _ in ()).throw(err("server", 502)))
+    router, transport, _ = make_router(lambda *a: (_ for _ in ()).throw(err("server", 502)),
+                                       long_models=[NVIDIA_MODEL], small_models=[NVIDIA_MODEL])
     with pytest.raises(ProviderExhausted):
         router.run(LLMTask("x", "short"))
-    assert len(transport.calls) == 12  # 2 Gemma models x (1 + 5 retries), one key
-    assert len(router.ledger.rows) == 12
+    assert len(transport.calls) == 6  # 1 NVIDIA model x (1 + 5 retries), one key
+    assert len(router.ledger.rows) == 6
 
 
 def test_shared_project_quota_cools_down_whole_group_not_evaded_by_second_key():
     def script(req, key, n):
-        if req.model == GEMMA26:
+        if req.model == NVIDIA_MODEL:
             raise err("rate_limit", 429)
         return "ok"
 
-    # KEY-A and KEY-A2 share a Google Cloud project; KEY-B is independent.
+    # KEY-A and KEY-A2 share a project group; KEY-B is independent.
     router, transport, _ = make_router(script, keys=[("KEY-A", "proj-a"), ("KEY-A2", "proj-a"), ("KEY-B", "proj-b")],
-                                       retries=1)
-    assert router.run(LLMTask("x", "short")).model == GEMMA31
+                                       retries=1, small_models=[NVIDIA_MODEL, NVIDIA_MODEL_ALT])
+    assert router.run(LLMTask("x", "short")).model == NVIDIA_MODEL_ALT
     transport.calls.clear()
     a, a2, b = router.pool.keys
-    assert router.pool.cooling(a, GEMMA26) > 0 and router.pool.cooling(a2, GEMMA26) > 0
-    assert router.pool.cooling(b, GEMMA26) == 0
+    assert router.pool.cooling(a, NVIDIA_MODEL) > 0 and router.pool.cooling(a2, NVIDIA_MODEL) > 0
+    assert router.pool.cooling(b, NVIDIA_MODEL) == 0
     # While the project cools down, neither key of that project touches the limited model.
     router.run(LLMTask("x", "short"))
-    assert ("KEY-A", GEMMA26) not in transport.calls and ("KEY-A2", GEMMA26) not in transport.calls
+    assert ("KEY-A", NVIDIA_MODEL) not in transport.calls and ("KEY-A2", NVIDIA_MODEL) not in transport.calls
 
 
 def test_cooldown_expires(monkeypatch):
@@ -138,12 +151,13 @@ def test_cooldown_expires(monkeypatch):
             raise err("rate_limit", 429)
         return "ok"
 
-    router, transport, clock = make_router(script, retries=1, quota_cooldown_s=60)
+    router, transport, clock = make_router(script, retries=1, quota_cooldown_s=60,
+                                           small_models=[NVIDIA_MODEL, NVIDIA_MODEL_ALT])
     router.run(LLMTask("x", "short"))
     key = router.pool.keys[0]
-    assert router.pool.cooling(key, GEMMA26) > 0
+    assert router.pool.cooling(key, NVIDIA_MODEL) > 0
     clock.now += 61
-    assert router.pool.cooling(key, GEMMA26) == 0
+    assert router.pool.cooling(key, NVIDIA_MODEL) == 0
 
 
 def test_daily_quota_exhaustion_skips_retries():
@@ -152,13 +166,14 @@ def test_daily_quota_exhaustion_skips_retries():
     assert e.quota_exhausted and not e.retryable
 
     def script(req, key, n):
-        if req.model == GEMMA26:
+        if req.model == NVIDIA_MODEL:
             raise e
         return "ok"
 
-    router, transport, _ = make_router(script)
-    assert router.run(LLMTask("x", "short")).model == GEMMA31
-    assert transport.calls == [("KEY-A-secret", GEMMA26), ("KEY-A-secret", GEMMA31)] and router.planned_waits == []
+    router, transport, _ = make_router(script, small_models=[NVIDIA_MODEL, NVIDIA_MODEL_ALT],
+                                       long_models=[NVIDIA_MODEL, NVIDIA_MODEL_ALT])
+    assert router.run(LLMTask("x", "short")).model == NVIDIA_MODEL_ALT
+    assert transport.calls == [("KEY-A-secret", NVIDIA_MODEL), ("KEY-A-secret", NVIDIA_MODEL_ALT)] and router.planned_waits == []
 
 
 def test_invalid_key_401_is_not_retried_and_rotates_to_next_key():
@@ -167,10 +182,11 @@ def test_invalid_key_401_is_not_retried_and_rotates_to_next_key():
             raise err("auth", 401)
         return "ok"
 
-    router, transport, _ = make_router(script, keys=[("KEY-A", "a"), ("KEY-B", "b")])
+    router, transport, _ = make_router(script, keys=[("KEY-A", "a"), ("KEY-B", "b")],
+                                       small_models=[NVIDIA_MODEL, NVIDIA_MODEL_ALT])
     result = router.run(LLMTask("x", "short"))
-    assert transport.calls == [("KEY-A", GEMMA26), ("KEY-B", GEMMA26)]  # one attempt, no second model on a dead key
-    assert result.key_alias == "google_key_02"
+    assert transport.calls == [("KEY-A", NVIDIA_MODEL), ("KEY-B", NVIDIA_MODEL)]  # one attempt, no second model on a dead key
+    assert result.key_alias == "nvidia_key_02"
     assert router.pool.keys[0].status == "invalid" and router.planned_waits == []
 
 
@@ -184,14 +200,15 @@ def test_malformed_request_400_stops_immediately():
 
 def test_unsupported_model_404_falls_through_to_next_model_once():
     def script(req, key, n):
-        if req.model == GEMMA26:
+        if req.model == NVIDIA_MODEL:
             raise err("not_found", 404)
         return "ok"
 
-    router, transport, _ = make_router(script)
-    assert router.run(LLMTask("x", "short")).model == GEMMA31
+    router, transport, _ = make_router(script, small_models=[NVIDIA_MODEL, NVIDIA_MODEL_ALT],
+                                       long_models=[NVIDIA_MODEL, NVIDIA_MODEL_ALT])
+    assert router.run(LLMTask("x", "short")).model == NVIDIA_MODEL_ALT
     router.run(LLMTask("x", "short"))
-    assert [m for _, m in transport.calls] == [GEMMA26, GEMMA31, GEMMA31]  # 404 model is not asked again
+    assert [m for _, m in transport.calls] == [NVIDIA_MODEL, NVIDIA_MODEL_ALT, NVIDIA_MODEL_ALT]  # 404 model is not asked again
 
 
 def test_context_overflow_is_never_retried():
@@ -224,10 +241,11 @@ def test_structured_output_validated_and_invalid_json_retried_boundedly():
     assert result.parsed == Answer(value=42)
     assert [r["status"] for r in router.ledger.rows] == ["invalid_output", "success"]
 
-    router2, transport2, _ = make_router(lambda *a: "still not json", schema_retries=2)
+    router2, transport2, _ = make_router(lambda *a: "still not json", schema_retries=2,
+                                         long_models=[NVIDIA_MODEL], small_models=[NVIDIA_MODEL])
     with pytest.raises(ProviderExhausted):
         router2.run(LLMTask("x", "short", schema=Answer))
-    assert len(transport2.calls) == 6  # (1 + 2 schema retries) x 2 models - bounded
+    assert len(transport2.calls) == 3  # (1 + 2 schema retries) x 1 NVIDIA model - bounded
 
 
 def test_ledger_flags_actual_vs_estimated_tokens_and_counts_thinking():
@@ -246,7 +264,7 @@ def test_ledger_flags_actual_vs_estimated_tokens_and_counts_thinking():
     assert estimated["status"] == "success" and estimated["token_source"] == "estimated"
     assert (actual["prompt_tokens"], actual["output_tokens"], actual["thinking_tokens"], actual["total_tokens"],
             actual["token_source"]) == (100, 40, 15, 155, "actual")
-    assert all(r["key_alias"] == "google_key_01" and "KEY-A" not in str(r.values()) for r in router.ledger.rows)
+    assert all(r["key_alias"] == "nvidia_key_01" and "KEY-A" not in str(r.values()) for r in router.ledger.rows)
 
 
 def test_cancel_during_backoff_aborts():

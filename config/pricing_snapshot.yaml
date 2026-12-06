@@ -20,6 +20,11 @@ models:
     output: null
     free_tier_available: true
     note: "N/A - no published paid rate"
+  nvidia/nemotron-3.5-lightning-30b-a3b:
+    input: null                # NVIDIA NIM free/build endpoint has no published per-token paid rate in this snapshot
+    output: null
+    free_tier_available: true
+    note: "N/A - no published paid rate in this snapshot"
   gemma-4-31b-it:
     input: null
     output: null

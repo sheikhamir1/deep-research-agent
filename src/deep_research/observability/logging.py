@@ -61,10 +61,24 @@ class EventLogger:
             item_count=item_count, status=status, duration_ms=duration_ms, summary=summary,
             error_class=error_class, error_message=error_message, **data,
         )
-        human = f"{ts} {level.upper():7s} [{node or '-'}] {event}"
+        human = f"{level.upper():7s} [{node or '-'}] {event}"
         for label, val in (("batch", batch_id), ("items", item_count), ("status", status), ("ms", duration_ms)):
             if val not in (None, ""):
                 human += f" {label}={val}"
+        # surface model + token usage for LLM calls (from **data)
+        model = data.get("model")
+        if model:
+            human += f" model={model}"
+        key_alias = data.get("key")
+        if key_alias:
+            human += f" key={key_alias}"
+        in_t = data.get("prompt_tokens")
+        out_t = data.get("output_tokens")
+        think_t = data.get("thinking_tokens")
+        if in_t is not None or out_t is not None:
+            human += f" in_tokens={in_t if in_t is not None else 0} out_tokens={out_t if out_t is not None else 0}"
+            if think_t:
+                human += f" think_tokens={think_t}"
         if summary:
             human += f" | {summary}"
         if error_class or error_message:

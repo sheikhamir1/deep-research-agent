@@ -10,6 +10,8 @@ from datetime import datetime, timezone
 _SECRET_PATTERNS = [
     re.compile(r"AIza[0-9A-Za-z_\-]{20,}"),      # Google API keys
     re.compile(r"tvly-[0-9A-Za-z_\-]{8,}"),      # Tavily keys
+    re.compile(r"nvapi-[0-9A-Za-z_\-]{10,}"),    # NVIDIA NIM keys
+    re.compile(r"hf_[0-9A-Za-z]{20,}"),          # HuggingFace tokens
     re.compile(r"(?i)(key|token|secret)=([^&\s\"']{6,})"),
 ]
 

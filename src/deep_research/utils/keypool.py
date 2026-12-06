@@ -21,8 +21,10 @@ ENV_KEYS: dict[str, tuple[str, str]] = {
     "google": ("GOOGLE_API_KEYS", "GOOGLE_API_KEY_GROUPS"),
     "tavily": ("TAVILY_API_KEYS", ""),
     "google_cse": ("GOOGLE_CSE_API_KEYS", ""),
+    "nvidia": ("NVIDIA_API_KEYS", ""),
 }
-PROVIDER_LABELS = {"google": "Google Gemini API", "tavily": "Tavily", "google_cse": "Google CSE (legacy)"}
+PROVIDER_LABELS = {"google": "Google Gemini API", "tavily": "Tavily", "google_cse": "Google CSE (legacy)",
+                   "nvidia": "NVIDIA NIM API"}
 
 
 @dataclass
@@ -58,7 +60,8 @@ class KeyPool:
         self.stats: dict[str, dict[str, Any]] = {k.alias: {"requests": 0, "errors": 0, "last_error": ""} for k in keys}
 
     def usable(self) -> list[ApiKey]:
-        return [k for k in self.keys if k.enabled and k.status != "invalid" and k.secret]
+        with self._lock:
+            return [k for k in self.keys if k.enabled and k.status != "invalid" and k.secret]
 
     def cooling(self, key: ApiKey, scope: str = "") -> float:
         """Seconds left on a cooldown for this key's project group (scope = model id, or '' for all)."""
@@ -81,29 +84,37 @@ class KeyPool:
                         (until, reason[:300], k.alias))
 
     def mark_invalid(self, key: ApiKey, reason: str) -> None:
-        key.status = "invalid"
-        self.stats[key.alias]["last_error"] = reason[:300]
-        if self.db is not None:
-            self.db.execute("UPDATE api_keys SET status='invalid', last_error=? WHERE alias=?", (reason[:300], key.alias))
+        with self._lock:
+            key.status = "invalid"
+            st = self.stats.setdefault(key.alias, {"requests": 0, "errors": 0, "last_error": ""})
+            st["last_error"] = reason[:300]
+            db, alias = self.db, key.alias
+        if db is not None:
+            db.execute("UPDATE api_keys SET status='invalid', last_error=? WHERE alias=?", (reason[:300], alias))
 
     def record_success(self, key: ApiKey) -> None:
-        key.status = "healthy"
-        self.stats[key.alias]["requests"] += 1
-        if self.db is not None:
-            self.db.execute(
+        with self._lock:
+            key.status = "healthy"
+            st = self.stats.setdefault(key.alias, {"requests": 0, "errors": 0, "last_error": ""})
+            st["requests"] += 1
+            db, alias = self.db, key.alias
+        if db is not None:
+            db.execute(
                 "UPDATE api_keys SET request_count=request_count+1, last_used_at=?, "
                 "status=CASE WHEN cooldown_until>? THEN status ELSE 'healthy' END WHERE alias=?",
-                (utcnow(), self.clock(), key.alias))
+                (utcnow(), self.clock(), alias))
 
     def record_error(self, key: ApiKey, message: str) -> None:
-        st = self.stats[key.alias]
-        st["requests"] += 1
-        st["errors"] += 1
-        st["last_error"] = message[:300]
-        if self.db is not None:
-            self.db.execute(
+        with self._lock:
+            st = self.stats.setdefault(key.alias, {"requests": 0, "errors": 0, "last_error": ""})
+            st["requests"] += 1
+            st["errors"] += 1
+            st["last_error"] = message[:300]
+            db, alias = self.db, key.alias
+        if db is not None:
+            db.execute(
                 "UPDATE api_keys SET request_count=request_count+1, error_count=error_count+1, "
-                "last_error=?, last_used_at=? WHERE alias=?", (message[:300], utcnow(), key.alias))
+                "last_error=?, last_used_at=? WHERE alias=?", (message[:300], utcnow(), alias))
 
     def health_status(self) -> str:
         usable = self.usable()
@@ -157,7 +168,7 @@ def sync_env_keys(db: Database) -> dict[str, str]:
     for provider, (var, group_var) in ENV_KEYS.items():
         values = [v.strip() for v in os.environ.get(var, "").split(",") if v.strip()]
         if not values:  # single-key conveniences
-            for single in {"google": ("GEMINI_API_KEY", "GOOGLE_API_KEY"), "tavily": ("TAVILY_API_KEY",)}.get(provider, ()):
+            for single in {"google": ("GEMINI_API_KEY", "GOOGLE_API_KEY"), "tavily": ("TAVILY_API_KEY",), "nvidia": ("NVIDIA_API_KEY", "NVIDIA")}.get(provider, ()):
                 if os.environ.get(single, "").strip():
                     values = [os.environ[single].strip()]
                     break

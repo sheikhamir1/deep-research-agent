@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "deep-research-agent"
-version = "1.0.0"
+version = "1.1.0"
 description = "Local-first LangGraph deep research agent that produces a fully sourced 50-80 page book."
 readme = "README.md"
 requires-python = ">=3.11"

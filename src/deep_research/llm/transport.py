@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import httpx
 from dataclasses import dataclass, field
 from typing import Any, Optional, Protocol
 
@@ -231,3 +232,163 @@ class GoogleGenAITransport:
             raise self._wrap(exc) from None
         return {"name": m.name, "display_name": m.display_name, "input_token_limit": m.input_token_limit,
                 "output_token_limit": m.output_token_limit, "supported_actions": list(m.supported_actions or [])}
+
+
+
+class NvidiaTransport:
+    """Thin adapter over the NVIDIA NIM OpenAI-compatible chat completions endpoint."""
+
+    name = "nvidia-nim"
+    is_mock = False
+
+    def __init__(self, base_url: str = "https://integrate.api.nvidia.com/v1") -> None:
+        self.base_url = base_url.rstrip("/")
+
+    def close(self) -> None:
+        pass
+
+    @staticmethod
+    def _map_error(code: int, message: str, retry_after) -> "LLMError":
+        low = (message or "").lower()
+        if code == 429:
+            daily = "per day" in low or "daily" in low or "perday" in low.replace(" ", "").replace("_", "")
+            return LLMError("rate_limit", message, code, retry_after, quota_exhausted=daily)
+        if code == 400:
+            if "context" in low or "too many tokens" in low or "maximum" in low or "exceed" in low:
+                return LLMError("context_overflow", message, code)
+            if "api key" in low or "unauthorized" in low or "invalid" in low or "authentication" in low:
+                return LLMError("auth", message, code)
+            if "response_format" in low or "json" in low:
+                return LLMError("capability_json", message, code)
+            return LLMError("bad_request", message, code)
+        if code == 401:
+            return LLMError("auth", message, code)
+        if code == 403:
+            return LLMError("permission", message, code)
+        if code == 404:
+            return LLMError("not_found", message, code)
+        if code in (408, 504):
+            return LLMError("timeout", message, code)
+        if code and 500 <= code <= 599:
+            return LLMError("server", message, code, retry_after)
+        if code and 400 <= code <= 499:
+            return LLMError("bad_request", message, code)
+        return LLMError("server", message, code)
+
+    def generate(self, req, api_key, info):
+        url = f"{self.base_url}/chat/completions"
+        prompt = req.prompt
+        if req.system and not info.system_instruction:
+            prompt = f"{req.system}\n\n{prompt}"
+        messages = []
+        if req.system and info.system_instruction:
+            messages.append({"role": "system", "content": req.system})
+        messages.append({"role": "user", "content": prompt})
+        payload = {
+            "model": req.model,
+            "messages": messages,
+            "temperature": req.temperature,
+            "max_tokens": req.max_output_tokens,
+            "chat_template_kwargs": {"thinking": False},
+        }
+        if req.want_json:
+            if req.json_schema and info.json_mode == "native":
+                payload["response_format"] = {
+                    "type": "json_schema",
+                    "json_schema": {"name": "response", "schema": req.json_schema, "strict": True},
+                }
+            else:
+                payload["response_format"] = {"type": "json_object"}
+        headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+        try:
+            with httpx.Client(timeout=req.timeout_s) as client:
+                r = client.post(url, json=payload, headers=headers)
+        except httpx.TimeoutException as exc:
+            raise LLMError("timeout", str(exc) or type(exc).__name__) from None
+        except (httpx.TransportError, ConnectionError, OSError) as exc:
+            raise LLMError("network", str(exc) or type(exc).__name__) from None
+        except Exception as exc:
+            raise LLMError("network", f"{type(exc).__name__}: {exc}") from None
+
+        retry_after = None
+        ra = r.headers.get("retry-after")
+        if ra:
+            try:
+                retry_after = float(ra)
+            except ValueError:
+                pass
+
+        if r.status_code != 200:
+            details = None
+            try:
+                details = r.json()
+            except Exception:
+                details = None
+            msg = ""
+            if isinstance(details, dict):
+                err = details.get("error")
+                if isinstance(err, dict):
+                    msg = err.get("message") or str(err)
+                elif err:
+                    msg = str(err)
+                else:
+                    msg = details.get("message") or str(details)
+            if not msg:
+                msg = (r.text or "")[:300]
+            err = self._map_error(r.status_code, msg, retry_after)
+            if err.kind == "bad_request" and "json" in (msg or "").lower() and info.json_mode == "native":
+                raise LLMError("capability_json", msg, err.status_code) from None
+            if err.kind == "bad_request" and "system" in (msg or "").lower() and info.system_instruction:
+                raise LLMError("capability_system", msg, err.status_code) from None
+            raise err from None
+
+        try:
+            data = r.json()
+        except Exception as exc:
+            raise LLMError("network", f"invalid JSON response: {exc}") from None
+
+        choices = data.get("choices") or []
+        if not choices:
+            raise LLMError("empty_output", "no choices returned")
+        message_obj = choices[0].get("message") or {}
+        text = message_obj.get("content")
+        if not text:
+            text = message_obj.get("reasoning_content") or ""
+        finish = choices[0].get("finish_reason") or ""
+        usage_raw = data.get("usage") or {}
+        if usage_raw:
+            prompt_t = int(usage_raw.get("prompt_tokens") or 0)
+            out_t = int(usage_raw.get("completion_tokens") or 0)
+            total_t = int(usage_raw.get("total_tokens") or (prompt_t + out_t))
+            usage = Usage(prompt_t, out_t, 0, total_t, "actual")
+        else:
+            usage = Usage(source="estimated")
+        if not text.strip():
+            raise LLMError("empty_output", f"empty response (finish_reason={finish or 'unknown'})")
+        return LLMResponse(text=text, usage=usage, finish_reason=finish)
+
+    def model_info(self, api_key, model):
+        url = f"{self.base_url}/models"
+        try:
+            with httpx.Client(timeout=30) as client:
+                r = client.get(url, headers={"Authorization": f"Bearer {api_key}"})
+        except Exception as exc:
+            raise LLMError("network", str(exc) or type(exc).__name__) from None
+        if r.status_code != 200:
+            return {"name": model, "display_name": model, "input_token_limit": 131072,
+                    "output_token_limit": 8192, "supported_actions": ["generateContent"]}
+        try:
+            data = r.json()
+        except Exception:
+            return {"name": model, "display_name": model, "input_token_limit": 131072,
+                    "output_token_limit": 8192, "supported_actions": ["generateContent"]}
+        models = data.get("data") or data.get("models") or []
+        for m in models:
+            mid = m.get("id") or m.get("name") or m.get("model")
+            if mid == model:
+                ctx = m.get("context_length") or m.get("max_context_length") or m.get("context_window") or 131072
+                out = m.get("max_tokens") or m.get("max_output_tokens") or 8192
+                return {"name": mid, "display_name": mid, "input_token_limit": int(ctx),
+                        "output_token_limit": int(out), "supported_actions": ["generateContent"]}
+        return {"name": model, "display_name": model, "input_token_limit": 131072,
+                "output_token_limit": 8192, "supported_actions": ["generateContent"]}

@@ -13,7 +13,8 @@ from typing import Any, Mapping, Optional
 from deep_research.utils.paths import project_root
 
 BOOTSTRAP_VARS = ("GOOGLE_API_KEYS", "GOOGLE_API_KEY_GROUPS", "GEMINI_API_KEY", "GOOGLE_API_KEY", "TAVILY_API_KEYS",
-                  "TAVILY_API_KEY", "GOOGLE_CSE_API_KEYS", "GOOGLE_CSE_CX", "DRA_DATA_DIR", "DRA_MASTER_KEY", "OLLAMA_BASE_URL")
+                  "TAVILY_API_KEY", "GOOGLE_CSE_API_KEYS", "GOOGLE_CSE_CX", "NVIDIA_API_KEYS", "NVIDIA_API_KEY", "NVIDIA",
+                  "DRA_DATA_DIR", "DRA_MASTER_KEY", "OLLAMA_BASE_URL")
 
 
 def parse_env_file(path: Path) -> dict[str, str]:

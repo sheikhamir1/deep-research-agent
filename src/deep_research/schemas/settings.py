@@ -20,9 +20,14 @@ PAGE_FORMATS: dict[str, int] = {"A5": 300, "B5": 430, "A4": 600, "Letter": 560}
 
 
 class LLMSettings(BaseModel):
-    long_models: list[str] = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
-    small_models: list[str] = ["gemma-4-26b-a4b-it", "gemma-4-31b-it","gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
-    high_quality_small_model: str = "gemma-4-31b-it"
+    long_models: list[str] = ["nvidia/nemotron-3.5-lightning-30b-a3b"]
+    small_models: list[str] = ["nvidia/nemotron-3.5-lightning-30b-a3b"]
+    high_quality_small_model: str = "nvidia/nemotron-3.5-lightning-30b-a3b"
+    # Fallback pool. Google is never used in this build; kept for schema compatibility with
+    # older saved settings. Multi-provider support is planned for a future version.
+    fallback_long_models: list[str] = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+    fallback_small_models: list[str] = ["gemma-4-26b-a4b-it", "gemma-4-31b-it"]
+    fallback_enabled: bool = False
     route_threshold_tokens: int = Field(10_000, ge=1_000, le=200_000)
     retries: int = Field(5, ge=0, le=6, description="Retries after the initial request")
     backoff_strategy: Literal["exponential", "linear"] = "exponential"
@@ -50,6 +55,11 @@ class LLMSettings(BaseModel):
         if not v:
             raise ValueError("at least one model ID is required")
         return v
+
+    @field_validator("fallback_long_models", "fallback_small_models")
+    @classmethod
+    def _strip_fallback(cls, v: list[str]) -> list[str]:
+        return [m.strip() for m in v if m and m.strip()]
 
 
 class SearchSettings(BaseModel):

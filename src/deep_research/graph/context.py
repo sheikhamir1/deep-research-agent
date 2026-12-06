@@ -16,8 +16,8 @@ from pydantic import BaseModel
 from deep_research.llm.ledger import Ledger
 from deep_research.llm.mock_transport import MockTransport
 from deep_research.llm.registry import ModelRegistry
-from deep_research.llm.router import (ContextOverflow, LLMPermanentError, LLMRouter, LLMTask, ProviderExhausted)
-from deep_research.llm.transport import GoogleGenAITransport, LLMTransport
+from deep_research.llm.router import (ContextOverflow, LLMBackend, LLMPermanentError, LLMRouter, LLMTask, ProviderExhausted)
+from deep_research.llm.transport import GoogleGenAITransport, LLMTransport, NvidiaTransport
 from deep_research.observability.logging import EventLogger
 from deep_research.observability.memory import MemoryMonitor
 from deep_research.prompts import SYSTEM_RULES
@@ -228,7 +228,7 @@ class RunContext:
         return result.text
 
     def close(self) -> None:
-        for closer in (getattr(self.llm.transport, "close", None), self.index.close, self.events.close):
+        for closer in (self.llm.close, self.index.close, self.events.close, self.db.close):
             try:
                 if closer:
                     closer()
@@ -251,9 +251,10 @@ def build_context(db: Database, run_id: str, base_dir: Path, *, transport: Optio
 
     if pools is None:
         if is_mock:
-            pools = {"google": KeyPool("google", [ApiKey("google_mock_01", "google", "mock-secret", "mock-project")])}
+            pools = {"nvidia": KeyPool("nvidia", [ApiKey("nvidia_mock_01", "nvidia", "mock-secret", "mock-project")]),
+                     "tavily": KeyPool("tavily", []), "google_cse": KeyPool("google_cse", [])}
         else:
-            pools = {name: load_pool(db, secrets, name) for name in ("google", "tavily", "google_cse")}
+            pools = {name: load_pool(db, secrets, name) for name in ("tavily", "google_cse", "nvidia")}
     known_secrets = tuple(k.secret for pool in pools.values() for k in pool.keys if k.secret and not is_mock)
     events = EventLogger(run_id, paths.logs, db, known_secrets)
 
@@ -261,17 +262,41 @@ def build_context(db: Database, run_id: str, base_dir: Path, *, transport: Optio
         return db.scalar("SELECT control_request FROM runs WHERE id=?", (run_id,), "") == "cancel"
 
     if transport is None:
-        transport = MockTransport(delay_s=cfg.mock_delay_s, faults=cfg.mock_faults) if is_mock else GoogleGenAITransport()
-    no_wait = is_mock or getattr(transport, "is_mock", False)
-    real_sleep = sleep or ((lambda s: None) if no_wait else time.sleep)  # mock runs record but do not sleep backoffs
+        if is_mock:
+            transports = {"nvidia": MockTransport(delay_s=cfg.mock_delay_s, faults=cfg.mock_faults)}
+        else:
+            transports = {"nvidia": NvidiaTransport()}
+    else:
+        transports = {"nvidia": transport}
+    no_wait = is_mock or all(getattr(t, "is_mock", False) for t in transports.values())
+    real_sleep = sleep or ((lambda s: None) if no_wait else time.sleep)
     registry = ModelRegistry()
-    if not no_wait:  # real limits recorded by preflight override the shipped registry baseline
+    if not no_wait:
         for model, lim in (get_kv(db, "model_limits", {}) or {}).items():
             registry.update(model, input_token_limit=lim.get("input_token_limit"),
                             output_token_limit=lim.get("output_token_limit"))
-    llm = LLMRouter(cfg.settings.llm, pools["google"], transport, registry=registry,
+    # Build LLM backends: NVIDIA ONLY. Google is never used (fallback disabled by design).
+    backends = []
+    llm_cfg = cfg.settings.llm
+    nvidia_pool = pools.get("nvidia")
+    if nvidia_pool is not None and (is_mock or nvidia_pool.usable()):
+        backends.append(LLMBackend(provider="nvidia", pool=nvidia_pool,
+                                   transport=transports.get("nvidia", transport or NvidiaTransport()),
+                                   long_model_ids=list(llm_cfg.long_models),
+                                   small_model_ids=list(llm_cfg.small_models),
+                                   high_quality_model=llm_cfg.high_quality_small_model))
+    if not backends:
+        # last resort: use the nvidia pool even if empty (will fail cleanly, never silently use Google)
+        np = pools.get("nvidia") or KeyPool("nvidia", [])
+        backends.append(LLMBackend(provider="nvidia", pool=np,
+                                   transport=transports.get("nvidia", transport or NvidiaTransport()),
+                                   long_model_ids=list(llm_cfg.long_models),
+                                   small_model_ids=list(llm_cfg.small_models),
+                                   high_quality_model=llm_cfg.high_quality_small_model))
+    transport0 = backends[0].transport if backends else (transport or NvidiaTransport())
+    llm = LLMRouter(cfg.settings.llm, pool=None, transport=transport0, registry=registry,
                     ledger=Ledger(db, run_id, is_mock=no_wait), events=events, sleep=real_sleep,
-                    abort_check=abort_check, pace=not no_wait)
+                    abort_check=abort_check, pace=not no_wait, backends=backends)
     if providers is None:
         providers = build_providers(cfg.settings.search, cfg.mode)
     search = SearchRouter(cfg.settings.search, providers, pools, db=db, run_id=run_id, events=events,
@@ -294,6 +319,6 @@ def build_context(db: Database, run_id: str, base_dir: Path, *, transport: Optio
                 status["detail"] = f"semantic retrieval unavailable ({type(exc).__name__}: {exc}); using lexical retrieval"
         if not status["available"]:
             events.warning("semantic_retrieval_unavailable", node="setup", summary=status["detail"])
-    memory = MemoryMonitor(cfg.settings.performance, events, **({"rss_fn": rss_fn} if rss_fn else {}))
+    memory = MemoryMonitor(cfg.settings.performance, events, sleep=real_sleep, **({"rss_fn": rss_fn} if rss_fn else {}))
     return RunContext(db, run_id, cfg, paths, events, llm, search, index, EvidenceRetriever(index, semantic),
                       memory, semantic, status)

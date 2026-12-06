@@ -28,10 +28,16 @@ def normalize_citations(text: str) -> str:
     return _CITE_GROUP.sub(lambda m: "".join(f"[{p.strip()}]" for p in re.split(r"[,;]", m.group(1))), text)
 
 
+def _norm_sid(digits: str) -> str:
+    """Normalize a citation's numeric part to the canonical 3-digit form (S0012 -> S012)."""
+    n = int(digits)
+    return f"S{n:03d}" if n < 1000 else f"S{digits}"
+
+
 def cited_ids(text: str) -> list[str]:
     seen: list[str] = []
     for m in CITE.finditer(text):
-        sid = f"S{m.group(1)}"
+        sid = _norm_sid(m.group(1))
         if sid not in seen:
             seen.append(sid)
     return seen
@@ -43,9 +49,9 @@ def strip_unknown(text: str, allowed: Iterable[str]) -> tuple[str, list[str]]:
     removed: list[str] = []
 
     def repl(m: re.Match[str]) -> str:
-        sid = f"S{m.group(1)}"
+        sid = _norm_sid(m.group(1))
         if sid in allowed_set:
-            return m.group(0)
+            return f"[{sid}]"
         removed.append(sid)
         return ""
 
@@ -152,4 +158,4 @@ def needs_revision(issues: Iterable[dict[str, Any]]) -> bool:
 
 def linkify(text: str) -> str:
     """Turn ``[S001]`` into a link to its entry in the References section of the compiled book."""
-    return CITE.sub(lambda m: f"[[S{m.group(1)}]](#ref-S{m.group(1)})", text)
+    return CITE.sub(lambda m: "[[" + _norm_sid(m.group(1)) + "]](#ref-" + _norm_sid(m.group(1)) + ")", text)

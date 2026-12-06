@@ -7,3 +7,7 @@ logs/*
 !logs/.gitkeep
 *.egg-info/
 .pytest_cache/
+
+# Local git command reference (not part of project)
+GIT_COMMANDS.md
+GIT_COMMANDS.txt

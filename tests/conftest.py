@@ -29,7 +29,8 @@ def isolated_env(tmp_path, monkeypatch):
     monkeypatch.setenv("DRA_LOGS_DIR", str(tmp_path / "logs"))
     monkeypatch.setenv("DRA_DISABLE_KEYRING", "1")
     for var in ("GOOGLE_API_KEYS", "GEMINI_API_KEY", "GOOGLE_API_KEY", "TAVILY_API_KEYS", "GOOGLE_CSE_API_KEYS",
-                "GOOGLE_API_KEY_GROUPS", "DRA_MASTER_KEY", "TAVILY_API_KEY", "GOOGLE_CSE_CX", "OLLAMA_BASE_URL"):
+                "GOOGLE_API_KEY_GROUPS", "DRA_MASTER_KEY", "TAVILY_API_KEY", "GOOGLE_CSE_CX", "OLLAMA_BASE_URL",
+                "NVIDIA_API_KEYS", "NVIDIA_API_KEY", "NVIDIA"):
         monkeypatch.delenv(var, raising=False)
     yield
 
@@ -68,8 +69,8 @@ class FakeClock:
         self.now += seconds
 
 
-def make_keys(spec: list[tuple[str, str]], provider: str = "google") -> list[ApiKey]:
-    """spec: [(secret, project_group)] -> keys with aliases google_key_01, ..."""
+def make_keys(spec: list[tuple[str, str]], provider: str = "nvidia") -> list[ApiKey]:
+    """spec: [(secret, project_group)] -> keys with aliases nvidia_key_01, ... (NVIDIA is the only provider in this build)."""
     return [ApiKey(alias=f"{provider}_key_{i + 1:02d}", provider=provider, secret=secret, project_group=group)
             for i, (secret, group) in enumerate(spec)]
 
@@ -78,7 +79,7 @@ def make_router(script: Callable[..., Any], keys: Optional[list[tuple[str, str]]
                 **overrides: Any) -> tuple[LLMRouter, ScriptedTransport, FakeClock]:
     settings = LLMSettings(**{"jitter_ratio": 0.0, "requests_per_minute_per_key": 0, **overrides})
     clock = FakeClock()
-    pool = KeyPool("google", make_keys(keys or [("KEY-A-secret", "proj-a")]), db=db, clock=clock.time)
+    pool = KeyPool("nvidia", make_keys(keys or [("KEY-A-secret", "proj-a")]), db=db, clock=clock.time)
     transport = ScriptedTransport(script)
     router = LLMRouter(settings, pool, transport, ledger=Ledger(db), sleep=clock.sleep, clock=clock.time,
                        rng=random.Random(7))

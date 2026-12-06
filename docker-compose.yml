@@ -9,7 +9,7 @@ services:
       args:
         # Set to "1" and rebuild to add the packages for local semantic retrieval (Ollama + Chroma).
         INSTALL_SEMANTIC: "0"
-    image: deep-research-agent:1.0.0
+    image: deep-research-agent:1.1.0
     container_name: deep-research-agent
     init: true                       # reaps finished worker processes
     restart: unless-stopped

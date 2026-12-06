@@ -33,7 +33,7 @@ from deep_research.utils.text import normalize_title, redact, slugify, utcnow
 STARTABLE = ("queued", "paused", "failed")
 RUN_TABLES = ("events", "work_items", "llm_calls", "search_calls", "subtopics", "queries", "search_results", "sources",
               "source_observations", "claims", "chapters", "sections", "evidence_usage", "run_issues")
-PID_REUSE_TOLERANCE_S = 5.0  # clock slack when comparing a process start time with a heartbeat
+PID_REUSE_TOLERANCE_S = 30.0  # clock/GC slack when comparing a process start time with a heartbeat
 _children: dict[str, subprocess.Popen] = {}  # worker handles started by this process (reaped in reconcile)
 
 
@@ -49,12 +49,19 @@ def open_db(base_dir: Path) -> Database:
     return Database(db_path(base_dir))
 
 
-def app_log(message: str, **fields: Any) -> None:
-    """Application-level log in the mandatory ``logs/`` directory (never contains secrets)."""
+def app_log(message: str, *, level: str = "info", **fields: Any) -> None:
+    """Application-level log in the mandatory ``logs/`` directory (never contains secrets).
+
+    Plain text, level first: ``INFO message key=value ...``.
+    """
     try:
-        line = json.dumps({"ts": utcnow(), "event": message, **fields}, default=str)
+        parts = [f"{level.upper():7s} {message}"]
+        for k, v in fields.items():
+            if v not in (None, ""):
+                parts.append(f"{k}={v}")
+        line = redact(" ".join(parts))
         with open(app_logs_dir() / "app.log", "a", encoding="utf-8") as fh:
-            fh.write(redact(line) + "\n")
+            fh.write(line + "\n")
     except OSError:
         pass
 
@@ -239,7 +246,8 @@ def request_pause(db: Database, run_id: str) -> bool:
 
 def request_cancel(db: Database, run_id: str) -> bool:
     row = db.one("SELECT status, worker_pid, heartbeat_at FROM runs WHERE id=?", (run_id,))
-    if row is None or row["status"] in TERMINAL and row["status"] != "failed":
+    if row is None or row["status"] in TERMINAL:
+        return False
         return False
     if row["status"] in ("running", "pausing") and worker_alive(row["worker_pid"], row["heartbeat_at"]):
         db.execute("UPDATE runs SET control_request='cancel', updated_at=? WHERE id=?", (utcnow(), run_id))
@@ -282,8 +290,14 @@ def retry_failed(db: Database, base_dir: Path, run_id: str) -> int:
     db.execute("DELETE FROM run_issues WHERE run_id=? AND kind IN ('deferred_unit','failed_unit','missing_section',"
                "'review_unavailable','opening_fallback','revision_deferred','search_gap','quality_fallback')", (run_id,))
     checkpoints = RunPaths(Path(row["run_dir"])).checkpoints
-    for suffix in ("", "-wal", "-shm"):
-        Path(str(checkpoints) + suffix).unlink(missing_ok=True)
+    # Checkpoint-crash recovery: remove the LangGraph checkpoint DB so the graph
+    # restarts from its saved state without stale sidecar files. Do NOT unlink while
+    # SQLite may still be holding them open; only remove the main file (SQLite/WAL
+    # sidecars are recreated safely on next open).
+    try:
+        checkpoints.unlink(missing_ok=True)
+    except OSError:
+        pass
     db.execute("UPDATE runs SET status='queued', status_reason='Retrying deferred/failed units.', control_request='', "
                "finished_at=NULL, updated_at=? WHERE id=?", (utcnow(), run_id))
     app_log("retry_failed_units", run_id=run_id, units=n)

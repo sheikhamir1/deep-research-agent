@@ -139,35 +139,34 @@ def test_mock_run_started_from_the_ui_is_executed_by_the_worker_and_shown_everyw
 
 
 def test_api_key_is_stored_masked_and_never_in_plaintext():
-    secret = "AIzaSyTESTKEY-0123456789-abcdefghij"
+    secret = "nvapi-TESTKEY-0123456789-abcdefghij"
     at = run_page(page_llm)
     at.text_input[0].set_value(secret)  # the password field of the "Add a key" form
     at.text_input[1].set_value("personal")
-    at.text_input[2].set_value("project-a")
     next(b for b in at.button if b.label == "Save key").click()
     at.run()
     assert not at.exception, [e.value for e in at.exception]
     db = runner.open_db(data_dir())
-    keys = keypool.list_keys(db, "google")
-    assert len(keys) == 1 and keys[0]["alias"] == "google_key_01" and keys[0]["project_group"] == "project-a"
-    assert keys[0]["masked"] == "AIza…ghij"
+    keys = keypool.list_keys(db, "nvidia")
+    assert len(keys) == 1 and keys[0]["alias"] == "nvidia_key_01"
+    assert keys[0]["masked"] == "nvap…ghij"
     rendered = " ".join(m.value for m in at.markdown)
-    assert "AIza…ghij" in rendered and secret not in rendered
+    assert "nvap…ghij" in rendered and secret not in rendered
     for path in Path(data_dir()).rglob("*"):
         if path.is_file():
             assert secret.encode() not in path.read_bytes(), path  # not in SQLite, WAL, or the secrets file
     from deep_research.storage.secrets import SecretStore
 
-    assert SecretStore(data_dir()).get("google_key_01") == secret
+    assert SecretStore(data_dir()).get("nvidia_key_01") == secret
 
     button(at, "Disable").click()
     at.run()
-    assert keypool.list_keys(db, "google")[0]["enabled"] == 0
+    assert keypool.list_keys(db, "nvidia")[0]["enabled"] == 0
     button(at, "Remove").click()
     at.run()
     button(at, "Yes, remove").click()
     at.run()
-    assert keypool.list_keys(db, "google") == [] and SecretStore(data_dir()).get("google_key_01") is None
+    assert keypool.list_keys(db, "nvidia") == [] and SecretStore(data_dir()).get("nvidia_key_01") is None
 
 
 def test_settings_persist_and_are_validated():

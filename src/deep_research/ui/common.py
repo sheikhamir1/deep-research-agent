@@ -22,8 +22,8 @@ from deep_research.utils.paths import data_dir
 
 PRIVACY_NOTICE = (
     "**Privacy.** This app runs locally, but it is not offline: your topic, prompts and selected source excerpts are "
-    "sent to the API providers you configure (Google Gemini API, Tavily, Google Custom Search). Google's free-tier "
-    "terms may allow submitted content to be used to improve its products. **Do not send confidential, personal, "
+    "sent to the API providers you configure (NVIDIA NIM API, Tavily, Google Custom Search). "
+    "**Do not send confidential, personal, "
     "regulated or otherwise sensitive data through free-tier API keys.**"
 )
 ADVICE_NOTICE = ("This is a research assistant, not a substitute for professional legal, medical, financial or other "

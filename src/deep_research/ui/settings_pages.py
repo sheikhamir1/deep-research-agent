@@ -26,11 +26,10 @@ PROVIDER_INFO = {
 # =========================================================================== LLM
 def llm_settings() -> None:
     st.title("LLM settings")
-    st.warning("Free-tier Gemini API keys: Google may use submitted content to improve its products. "
-               "Do not send confidential or sensitive material.", icon="🔒")
-    ui.key_pool_editor("google", "Google Gemini API key pool",
-                       "Keys are tried in order. On a 429 the same key tries the next model in the pool; when a key's "
-                       "models are exhausted the next key (project group) is used.", with_groups=True)
+    st.warning("NVIDIA NIM API keys are sent to NVIDIA. Do not send confidential or sensitive material.", icon="🔒")
+    ui.key_pool_editor("nvidia", "NVIDIA NIM API key pool",
+                       "The only LLM provider. Keys are tried in order; on a 429 the pool cools down and the next key "
+                       "is used. Google is never used.", with_groups=False)
     ui.secret_backend_note()
 
     s = ui.settings()
@@ -177,7 +176,7 @@ def search_settings() -> None:
     ui.key_pool_editor("tavily", "Tavily keys", "Several keys are rotated automatically when one runs out of credits or is rate limited. "
                                                 "'Test' sends one basic query (1 credit).")
     ui.key_pool_editor("google_cse", "Google Custom Search keys (legacy)", "'Test' sends one real query to check that your project is still eligible.")
-    st.caption("Gemini Search grounding uses the Google Gemini API key pool from **LLM settings**.")
+    st.caption("Gemini Search grounding is a paid Google Search feature and is off by default. It uses Google keys from $GOOGLE_API_KEYS (the LLM provider itself is NVIDIA-only).")
     ui.secret_backend_note()
 
 

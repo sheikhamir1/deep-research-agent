@@ -632,7 +632,7 @@ def build_evidence_and_claim_ledger(ctx: RunContext, state: ResearchState) -> di
             # One consolidation pass per subtopic per research iteration (bounded cost, never a merge loop).
             item_id = f"consolidate:{st['subtopic_id']}:iter{int(state.get('iteration', 0))}"
             done = ctx.items.get(node, item_id)
-            if done is None or done["status"] == "pending":
+            if done is None or done["status"] in ("pending", "deferred", "failed"):
                 todo.append((item_id, st["title"], claims))
         for item_id, title, claims in todo[:limit]:
             listing = "\n".join(f"- {c['claim_id']} (sources: {', '.join(json.loads(c['supporting_json']))}): {c['text']}"

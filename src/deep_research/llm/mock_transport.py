@@ -235,7 +235,7 @@ class MockTransport:
             text = "{}" if req.want_json else "[MOCK] placeholder response."
         prompt_tokens = estimate_tokens(req.system) + estimate_tokens(req.prompt)
         out_tokens = estimate_tokens(text)
-        thinking = 12 if info.family == "gemma" else 0  # simulated, so the thinking column is exercised
+        thinking = 12 if info.family in ("gemma", "nvidia") else 0  # simulated, so the thinking column is exercised
         return LLMResponse(text=text, usage=Usage(prompt_tokens, out_tokens, thinking,
                                                   prompt_tokens + out_tokens + thinking, "actual"),
                            finish_reason="STOP")

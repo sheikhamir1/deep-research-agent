@@ -44,6 +44,16 @@ models:
     json_mode: prompt
     thinking_level: true
     source: https://ai.google.dev/gemma/docs/core/gemma_on_gemini_api
+  nvidia/nemotron-3.5-lightning-30b-a3b:
+    family: nvidia
+    pool: long   # used for both routes (single-model build)
+    display_name: NVIDIA Nemotron 3.5 Lightning 30B A3B
+    input_token_limit: 131072
+    output_token_limit: 8192
+    system_instruction: true
+    json_mode: native
+    thinking_level: false
+    source: https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b
 # Defaults applied to a model ID the user adds that is not listed above.
 unknown_model_defaults:
   family: unknown

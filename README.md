@@ -160,7 +160,8 @@ Node list, in execution order:
 - **Language**: Python 3.13 (tested target).
 - **Orchestration**: LangGraph with SQLite checkpoints.
 - **UI**: Streamlit (`streamlit run app.py`).
-- **LLM**: Google Gemini Developer API via `google-genai` - Gemini Flash-Lite for long requests, hosted Gemma 4 for short ones.
+- **LLM**: NVIDIA NIM API (OpenAI-compatible) - `nvidia/nemotron-3.5-lightning-30b-a3b` is the only model used for every task. The provider/URL/request shape are NVIDIA-specific; the exact model id is a single constant and can be changed without touching the architecture. Google/Gemini is **never** used.
+  - **Future**: multi-provider support is planned. When it lands, the router/backend layer and the provider-agnostic tests (`tests/test_llm_router.py`, `tests/test_pipeline.py`) are updated to the multi-provider architecture; until then the tests reference the NVIDIA provider + a model constant, not a hard-coded model.
 - **Search**: Tavily (primary), Google Custom Search JSON API (legacy, optional), Gemini Search grounding (paid, opt-in).
 - **Storage**: SQLite (run state, claims, sources, metrics), Markdown/JSONL artifacts, local files for page text and chunks.
 - **Retrieval**: lexical SQLite FTS5 by default; optional local semantic retrieval via Ollama + Chroma (`qwen3-embedding:0.6b`).

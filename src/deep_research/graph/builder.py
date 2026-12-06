@@ -217,8 +217,26 @@ def make_node(ctx: RunContext, name: str, fn: NodeFn,
         update.setdefault("control", "")
         _save_progress(ctx, name, update)
         if ctx.memory.check(name) == "over_budget":
-            ctx.request_pause(f"Paused automatically: process memory stayed above the {ctx.settings.performance.ram_budget_mb} MB "
+            # Pause this checkpoint with the memory reason retained in the run row.
+            ctx.request_pause(f"Paused automatically (memory): process memory stayed above the {ctx.settings.performance.ram_budget_mb} MB "
                               "budget. No data was dropped. Raise the budget or lower batch sizes in Performance, then resume.")
+        # Honor a pause requested mid-node (UI Pause or memory pressure) for THIS node,
+        # so the pause is never lost when this is the last node or the graph would route onward.
+        if not update.get("control"):
+            try:
+                if ctx.control() == "pause":
+                    update["control"] = "pause"
+                    # Carry the persisted pause reason into the checkpoint so the interrupted final
+                    # state retains it (otherwise runner falls back to a generic message).
+                    try:
+                        reason = ctx.db.scalar(
+                            "SELECT status_reason FROM runs WHERE id=?", (ctx.run_id,), "")
+                        if reason:
+                            update["pause_reason"] = reason
+                    except Exception:
+                        pass
+            except Exception:
+                pass
         if on_node_end is not None:
             on_node_end(name, update)
         return update

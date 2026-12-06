@@ -221,7 +221,7 @@ def write_chapter_batches(ctx: RunContext, state: ResearchState) -> dict[str, An
             continue
         _store_section(ctx, sec, raw, ev.allowed, "written", 0)
         written += 1
-        pending_in_chapter = ctx.db.scalar("SELECT COUNT(*) FROM sections WHERE run_id=? AND chapter_no=? AND status='pending'",
+        pending_in_chapter = ctx.db.scalar("SELECT COUNT(*) FROM sections WHERE run_id=? AND chapter_no=? AND status IN ('pending','deferred')",
                                            (ctx.run_id, c), 0)
         if not pending_in_chapter:
             comp.assemble_chapter(ctx, c)  # incremental artifact: the chapter file exists as soon as it is complete

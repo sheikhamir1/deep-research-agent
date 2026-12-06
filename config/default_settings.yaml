@@ -1,9 +1,12 @@
 # Default application settings. Everything here is editable in Streamlit and persisted locally
 # (data/app.sqlite, table "settings"). Values are validated/clamped by schemas/settings.py.
 llm:
-  long_models: [gemini-3.5-flash-lite, gemini-3.1-flash-lite]   # prompts > route_threshold_tokens
-  small_models: [gemma-4-26b-a4b-it, gemma-4-31b-it]            # frequent small-context calls
-  high_quality_small_model: gemma-4-31b-it
+  long_models: [nvidia/nemotron-3.5-lightning-30b-a3b]   # prompts > route_threshold_tokens (primary: NVIDIA)
+  small_models: [nvidia/nemotron-3.5-lightning-30b-a3b]  # frequent small-context calls (primary: NVIDIA)
+  high_quality_small_model: nvidia/nemotron-3.5-lightning-30b-a3b
+  fallback_long_models: [gemini-3.5-flash-lite, gemini-3.1-flash-lite]   # used if NVIDIA is exhausted/unavailable
+  fallback_small_models: [gemma-4-26b-a4b-it, gemma-4-31b-it]
+  fallback_enabled: false   # Google is never used; NVIDIA only
   route_threshold_tokens: 10000
   retries: 5                    # retries after the initial request (6 total attempts); max 6
   backoff_strategy: exponential # exponential: 5,10,20,40,60(cap)  |  linear: 5,10,15,20,...
