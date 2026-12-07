@@ -11,3 +11,14 @@ logs/*
 # Local git command reference (not part of project)
 GIT_COMMANDS.md
 GIT_COMMANDS.txt
+
+FUTURE_UPDATE.md
+rules.md
+future.update
+rules.update
+
+# Kilo temp files
+.kilo-temp/
+
+# Playwright MCP artifacts
+.playwright-mcp/
