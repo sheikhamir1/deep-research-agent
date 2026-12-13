@@ -1,5 +1,8 @@
 # Model registry - verified against the live official docs on 2026-11-15.
 # Edit model IDs here or in Streamlit > LLM settings. Preflight re-reads real limits from the API.
+# NOTE (NVIDIA-only build): only the nvidia/* entry is used at runtime. The Google
+# (gemini/gemma) entries below are legacy snapshot data kept for compatibility;
+# they are not constructed by the shipped build.
 version: 1
 verified_on: "2026-11-15"
 models:

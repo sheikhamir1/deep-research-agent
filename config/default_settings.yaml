@@ -4,9 +4,9 @@ llm:
   long_models: [nvidia/nemotron-3.5-lightning-30b-a3b]   # prompts > route_threshold_tokens (primary: NVIDIA)
   small_models: [nvidia/nemotron-3.5-lightning-30b-a3b]  # frequent small-context calls (primary: NVIDIA)
   high_quality_small_model: nvidia/nemotron-3.5-lightning-30b-a3b
-  fallback_long_models: [gemini-3.5-flash-lite, gemini-3.1-flash-lite]   # used if NVIDIA is exhausted/unavailable
-  fallback_small_models: [gemma-4-26b-a4b-it, gemma-4-31b-it]
-  fallback_enabled: false   # Google is never used; NVIDIA only
+  fallback_long_models: []   # reserved for planned multi-provider support; unused while fallback_enabled is false
+  fallback_small_models: []  # reserved for planned multi-provider support; unused while fallback_enabled is false
+  fallback_enabled: false    # Google is never used; NVIDIA only
   route_threshold_tokens: 10000
   retries: 5                    # retries after the initial request (6 total attempts); max 6
   backoff_strategy: exponential # exponential: 5,10,20,40,60(cap)  |  linear: 5,10,15,20,...
@@ -21,7 +21,7 @@ llm:
   request_timeout_s: 180
   temperature: 0.3
   context_safety_margin: 0.8
-  gemma_thinking_level: default
+  gemma_thinking_level: default   # dormant (Gemma legacy); unused in the NVIDIA-only build
   allow_cross_pool_fallback: false
 search:
   provider_priority: [tavily, google_cse, gemini_grounding]

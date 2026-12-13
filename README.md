@@ -10,8 +10,8 @@
 ```
 git clone https://huggingface.co/spaces/sheikhamir77/deep-research-agent
 cd deep-research-agent
-pip install -r requirements.txt
-cp .env.example .env # add OPENAI_API_KEY, TAVILY_API_KEY
+pip install -r requirements.lock && pip install -e . --no-deps
+cp .env.example .env # add NVIDIA_API_KEYS, TAVILY_API_KEYS
 streamlit run app.py
 ```
 
@@ -19,7 +19,7 @@ A local-first research system that turns a single topic into a fully sourced, 50
 
 The application is a Streamlit UI plus a separate LangGraph worker process. The UI only renders pages, saves settings, and writes control requests (pause / resume / cancel). The worker executes the 18-node graph in its own process and checkpoints after every batch, so closing the browser tab does not stop a run.
 
-> **Not offline.** The app runs on your machine, but your topic, prompts, and selected source excerpts are sent to the API providers you configure. Google's free-tier terms may allow submitted content to be used to improve its products. Do not send confidential, personal, or regulated data through free-tier keys.
+> **Not offline.** The app runs on your machine, but your topic, prompts, and selected source excerpts are sent to the API providers you configure. The provider's free-tier terms may allow submitted content to be used to improve its products. Do not send confidential, personal, or regulated data through free-tier keys.
 
 ---
 
@@ -44,7 +44,7 @@ The application is a Streamlit UI plus a separate LangGraph worker process. The 
 | Area                                                                  | State                                                                                                                                                                                                                   |
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Full pipeline in **mock mode** (fake model + fake search, no network) | Runs end to end. 87 automated tests pass. Driven through the real UI in a headless browser, including Pause and Resume.                                                                                                 |
-| **Live mode** (real Gemini / Gemma / Tavily calls)                    | **Tested with Gemini and Tavily on Windows 10.** Google Custom Search and Gemini Search grounding remain optional/untested paths. Adapters are also covered by tests with stubbed HTTP clients and scripted transports. |
+| **Live mode** (real NVIDIA NIM / Tavily calls)                    | **Live mode was originally exercised with Gemini and Tavily on Windows 10; the shipped build (v1.1.0) is NVIDIA NIM + Tavily only.** Google Custom Search and Gemini Search grounding remain optional/untested paths. Adapters are also covered by tests with stubbed HTTP clients and scripted transports. |
 | Local semantic retrieval (Ollama + Chroma)                            | **Not tested; reserved for future improvement.** Lexical retrieval (SQLite FTS5) is the tested path.                                                                                                                    |
 | **Docker**                                                            | The image builds and the app was exercised inside a container on Windows 10 (tests, mock run, stop and resume). See [DOCKER.md](DOCKER.md).                                                                             |
 | PDF export                                                            | Works through `markdown-pdf` (PyMuPDF). `pandoc` is not used.                                                                                                                                                           |
@@ -52,7 +52,7 @@ The application is a Streamlit UI plus a separate LangGraph worker process. The 
 
 The sample in `examples/sample_mock_run/` is **synthetic**: placeholder text, `.example` URLs, invented numbers. It demonstrates the pipeline, file layout, and accounting. It is not research.
 
-Model IDs, limits, and prices in `config/` were copied from the official Google pages on 2026-11-15. They change. Preflight re-reads each model's real limits from the API before a live run.
+Model IDs, limits, and prices in `config/` were copied from the official provider pages on 2026-11-15 (the Google entries are legacy snapshot data, unused by the NVIDIA-only build; the NVIDIA entry is the live one). They change. Preflight re-reads each model's real limits from the API before a live run.
 
 ---
 
@@ -117,8 +117,8 @@ Node list, in execution order:
 
 ### LLM routing and failover
 
-- Routing threshold defaults to 10,000 estimated tokens. Above it: long-context pool (`gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`). Below it: small-context pool (`gemma-4-26b-a4b-it`, `gemma-4-31b-it`, with high-quality mode prioritising `gemma-4-31b-it`).
-- `allow_cross_pool_fallback` can append the other pool's models.
+- Routing threshold defaults to 10,000 estimated tokens: above it the request uses the long-context pool, at or below it the small-context pool. In this build both pools are served by the single NVIDIA model (`nvidia/nemotron-3.5-lightning-30b-a3b` in `long_models`, `small_models`, and `high_quality_small_model`).
+- `allow_cross_pool_fallback` is off by default in this build, so a request never silently moves to the other pool's models.
 - A request that would not fit any model's context is refused before dispatch (`ContextOverflow`).
 - Failover order per unit: for each usable key in pool order, for each fitting model:
   - skip if model is globally unavailable or project group is in cooldown;
@@ -132,7 +132,7 @@ Node list, in execution order:
 ### Key pools and project groups
 
 - Multiple keys per provider are supported.
-- Google keys from the same Cloud project should share a **project group**: they share one quota, so the whole group cools down together.
+- NVIDIA keys are tried in order and rotate automatically: on a quota error that key cools down for the model and the next key is used. (The key-pool layer also supports **project groups** — keys sharing one upstream quota cool down together — but this build exposes no group setting for NVIDIA keys, so each NVIDIA key currently forms its own group.)
 - Keys are stored in the OS keyring or an encrypted local file, never in SQLite, logs, or exports.
 
 ### Memory and batching
@@ -201,7 +201,7 @@ If `pip install -r requirements.lock` fails, your Python version is the usual ca
 ### First steps
 
 1. Try it without keys: **New research** -> enter a topic -> Mode **Mock demo** -> **Start research**. A 60-page synthetic book appears in about 10 seconds. Raise "Simulated delay per model call" to try Pause and Resume.
-2. For real research: add a Google Gemini API key under **LLM settings** and a Tavily key under **Search providers**, press **Test** on each, then start a **Live** run.
+2. For real research: add an NVIDIA NIM API key under **LLM settings** and a Tavily key under **Search providers**, press **Test** on each, then start a **Live** run.
 
 A live run makes well over a hundred model requests. On free-tier quotas, expect hours, not minutes.
 
@@ -210,12 +210,12 @@ A live run makes well over a hundred model requests. On free-tier quotas, expect
 Add keys in the UI (stored in the OS keyring, or in an encrypted file when no keyring exists), or bootstrap them:
 
 ```bash
-cp .env.example .env      # then fill in GOOGLE_API_KEYS, TAVILY_API_KEYS (comma-separated for several keys)
+cp .env.example .env      # then fill in NVIDIA_API_KEYS, TAVILY_API_KEYS (comma-separated for several keys)
 ```
 
 Order of precedence: real environment variables, then `.env`, then `.streamlit/secrets.toml`. Keys are never written to SQLite, logs, exports, or error messages. The UI shows masked values only.
 
-Several keys per provider are supported. Give Google keys from the same Cloud project the same **project group**: they share one quota, so the whole group cools down together.
+Several keys per provider are supported (comma-separated, e.g. `NVIDIA_API_KEYS=key1,key2`). Keys are rotated automatically; on a quota error the key cools down and the next key is tried.
 
 Run a worker by hand (for example from a terminal, without the UI):
 
@@ -244,7 +244,7 @@ Everything is editable in Streamlit and saved locally. Defaults live in `config/
 | Page                    | What you set                                                                                                                                |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | New research            | Topic, objective, audience, language, scope, time range, region, exclusions, depth, pages (50-80), chapters, word budget                    |
-| LLM settings            | Google key pool (add / test / enable / disable / remove, project groups), model IDs, route threshold, retries, backoff, per-key concurrency |
+| LLM settings            | NVIDIA key pool (add / test / enable / disable / remove), model ID, route threshold, retries, backoff, per-key concurrency |
 | Search providers        | Enable / disable and prioritise providers, keys per provider, results per query, depth, date and domain filters                             |
 | Embedding and retrieval | Local semantic retrieval toggle, Ollama URL, model tag, pull command, vector-store path, batch size                                         |
 | Performance and storage | RAM budget, batch sizes, concurrency, chunking, research limits, data directory                                                             |
@@ -275,7 +275,7 @@ Each run gets a folder under `<data dir>/runs/<run id>/`:
 | `chapters/`, `sources/`, `chunks/`      | Chapter files, stored page text, retrieval index                                                     |
 | `run_config.json`, `checkpoints.sqlite` | Configuration snapshot and LangGraph checkpoints                                                     |
 
-**Cost estimate.** `research_metrics.md` prices tokens with the dated snapshot in `config/pricing_snapshot.yaml`. It is a paid-tier equivalent for comparison; free-tier use is not billed. Gemma has no published paid rate and is reported as "N/A", with a separate, clearly labelled what-if line.
+**Cost estimate.** `research_metrics.md` prices tokens with the dated snapshot in `config/pricing_snapshot.yaml`. It is a paid-tier equivalent for comparison; free-tier use is not billed. The NVIDIA model used by this build has no published per-token paid rate in the snapshot and is reported as "N/A"; the snapshot's Google entries are legacy data from before the NVIDIA-only build.
 
 **Page counts.** Page format sets words per page (A5 300, B5 430, A4 600, Letter 560 - measured on the built-in PDF export). The planned count is approximate; the real PDF page count is reported after the run.
 
@@ -308,7 +308,7 @@ app.py                        Streamlit entry point
 config/                       default_settings.yaml, model_registry.yaml, pricing_snapshot.yaml
 src/deep_research/
   graph/                      state, nodes, builder, runner (lifecycle), worker (process), preflight
-  llm/                        router, transport (google-genai), backoff, token estimate, ledger, mock transport
+  llm/                        router, transport (NVIDIA NIM + dormant google-genai adapter), backoff, token estimate, ledger, mock transport
   search/                     provider interface, Tavily, Google CSE, Gemini grounding, mock, router
   ingest/                     URL normalisation, fetch + extraction, chunking
   retrieval/                  lexical (FTS5), semantic (Ollama + Chroma), retriever
@@ -330,7 +330,7 @@ logs/                         app.log, worker.log (git-ignored)
 
 ## Known limitations
 
-- **Live mode has been exercised with Gemini and Tavily on Windows 10.** Google Custom Search and Gemini Search grounding remain optional/untested paths; further fixes may be needed as usage expands.
+- **Live mode was originally exercised with Gemini and Tavily on Windows 10; the shipped build (v1.1.0) is NVIDIA NIM + Tavily only.** Google Custom Search and Gemini Search grounding remain optional/untested paths; further fixes may be needed as usage expands.
 - **Semantic retrieval is not tested** and is reserved for future improvement. Its packages are not pinned in `requirements.lock`.
 - **Docker on Windows 10 has been exercised** (image build, container run, tests, mock run, stop and resume); broader platform coverage may still be limited. See [DOCKER.md](DOCKER.md).
 - After a worker is killed (crash, or the container is stopped mid-run) the run resumes correctly, but the time spent in the interrupted session is not added to the run's elapsed time.

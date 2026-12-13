@@ -91,7 +91,7 @@ def test_key(db: Database, base_dir: Path, alias: str, cfg_settings: Any, *,
              transport: Optional[LLMTransport] = None, providers: Optional[dict[str, Any]] = None) -> Check:
     """Test one stored key and record the outcome on the key (``healthy`` / ``invalid`` / ``error``).
 
-    Google keys: metadata lookup of the first configured model (no tokens). Search keys: one real
+    NVIDIA keys: metadata lookup of the first configured model (no tokens). Search keys: one real
     1-result query through the provider adapter (spends one credit / one quota unit).
     """
     row = db.one("SELECT * FROM api_keys WHERE alias=?", (alias,))

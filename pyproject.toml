@@ -8,13 +8,14 @@ version = "1.1.0"
 description = "Local-first LangGraph deep research agent that produces a fully sourced 50-80 page book."
 readme = "README.md"
 requires-python = ">=3.11"
+license = "MIT"
 # One library per responsibility. Tested versions are recorded in requirements.lock.
 dependencies = [
   "langgraph>=1.2,<2",                    # orchestration (StateGraph, conditional edges, interrupts)
   "langgraph-checkpoint-sqlite>=3.1,<4",  # persistent local checkpointer
   "langchain-core>=1.8,<2",               # prompt templates
   "langchain-text-splitters>=1.1,<2",     # token-aware chunking
-  "google-genai>=3.3,<4",                 # authoritative Gemini / hosted Gemma transport
+  "google-genai>=3.3,<4",                 # legacy transport (GoogleGenAITransport); dormant while the build is NVIDIA-only
   "tavily-python>=0.8.5,<1",              # Tavily search + extract
   "httpx>=0.28,<1",                       # Google CSE adapter, page fetch, Ollama probe
   "tenacity>=9.1,<10",                    # retry loops
@@ -32,6 +33,10 @@ dependencies = [
   "pandas>=2.2,<3",
   "markdown-pdf>=1.13,<2",                # optional PDF export (markdown-it + PyMuPDF)
 ]
+
+[project.urls]
+Repository = "https://github.com/sheikhamir1/deep-research-agent"
+Homepage = "https://sheikhamir77-deep-research-agent.hf.space"
 
 [project.optional-dependencies]
 # Only needed when "Enable local semantic retrieval" is switched on.

@@ -1,6 +1,7 @@
 """The single LLM entry point used by every LangGraph node.
 
-``LLMRouter`` owns: route selection (long-context Gemini Flash-Lite vs small-context Gemma),
+``LLMRouter`` owns: route selection (long-context vs small-context pools; in this
+build both pools are served by the single NVIDIA model),
 per-key pacing, the retry budget and backoff, key -> model -> next-key failover, project-group
 cooldowns, structured-output validation, and one ledger row per dispatched request.
 
@@ -64,7 +65,7 @@ class LLMTask:
     schema: Optional[type[BaseModel]] = None
     max_output_tokens: Optional[int] = None
     route_hint: str = "auto"      # auto | long | small
-    quality: str = "standard"     # standard | high  (picks the stronger Gemma first)
+    quality: str = "standard"     # standard | high  (high prefers high_quality_small_model first)
     temperature: Optional[float] = None
     run_id: str = ""
     batch_id: str = ""

@@ -80,7 +80,7 @@ Mock output is placeholder text. It shows that everything works; it is not resea
 
 ## 5. Add API keys for real research
 
-**Option A, in the browser (simplest).** Open **LLM settings**, paste a Google Gemini API key, save, press
+**Option A, in the browser (simplest).** Open **LLM settings**, paste an NVIDIA NIM API key, save, press
 **Test**. Do the same for Tavily under **Search providers**. Keys are stored encrypted in the data volume.
 
 **Option B, a `.env` file.**
@@ -90,7 +90,7 @@ Copy-Item .env.example .env
 notepad .env
 ```
 
-Fill in `GOOGLE_API_KEYS=` and `TAVILY_API_KEYS=` (comma-separate several keys, no quotes, no spaces),
+Fill in `NVIDIA_API_KEYS=` and `TAVILY_API_KEYS=` (comma-separate several keys, no quotes, no spaces),
 save, then apply:
 
 ```powershell
@@ -100,7 +100,7 @@ docker compose up -d
 `.env` is passed to the container when it starts. It is never copied into the image.
 In Docker, `DRA_DATA_DIR` and `OLLAMA_BASE_URL` in `.env` are ignored; `docker-compose.yml` sets them.
 
-Live mode has been tested with Gemini and Tavily on Windows 10. Inside Docker, start with a small page target.
+Live mode was originally exercised with Gemini and Tavily on Windows 10; the shipped build (v1.1.0) is NVIDIA NIM + Tavily only. Inside Docker, start with a small page target.
 
 ## 6. Everyday commands
 

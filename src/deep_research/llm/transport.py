@@ -1,8 +1,10 @@
-"""LLM transport layer: a small protocol, normalised errors, and the Google GenAI adapter.
+"""LLM transport layer: a small protocol, normalised errors, and provider adapters.
 
-``google-genai`` is the authoritative transport for the Gemini Flash-Lite and hosted Gemma
-model IDs. Nothing in this module is imported/called at app start - clients are created
-lazily, only when a run or an explicit "Test" click needs them.
+This build constructs the NVIDIA NIM adapter (``NvidiaTransport``) at runtime; the
+Google GenAI adapter (``GoogleGenAITransport``, over ``google-genai``) is dormant
+legacy code for planned multi-provider support. Nothing in this module is
+imported/called at app start - clients are created lazily, only when a run or an
+explicit "Test" click needs them.
 """
 
 from __future__ import annotations

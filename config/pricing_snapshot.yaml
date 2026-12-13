@@ -1,5 +1,8 @@
 # Versioned pricing snapshot used ONLY for the "paid-equivalent" estimate in the metrics report.
 # Copied from the official price table; update the date when you refresh it.
+# NOTE (NVIDIA-only build): the Google model entries below are legacy snapshot data.
+# The live NVIDIA model has no published per-token paid rate in this snapshot and
+# is reported as "N/A".
 snapshot_version: 1
 snapshot_date: "2026-11-15"
 source: https://ai.google.dev/gemini-api/docs/pricing
